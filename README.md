@@ -10,4 +10,4 @@ kuanga5 (Aaron Kuang)
 - Launched AWS instance -- Task 2
 - Made the AWS instance work through the web -- Task 3
 - Added .gitignore -- Task 4
-
+- Copied over movie-data.sql and created the DDL file -- Task 5
