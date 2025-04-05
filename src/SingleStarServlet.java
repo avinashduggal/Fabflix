@@ -55,7 +55,6 @@ public class SingleStarServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            // This is optimized.
             String query = "SELECT name, birthYear, title FROM stars AS s JOIN stars_in_movies As sim ON s.id = sim.starId JOIN movies AS m ON sim.movieId = m.id WHERE s.id = ?;";
 
             // Declare our statement
