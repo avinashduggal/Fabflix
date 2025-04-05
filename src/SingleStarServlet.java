@@ -72,9 +72,6 @@ public class SingleStarServlet extends HttpServlet {
                 star.addProperty("star_name", starName);
                 star.addProperty("star_birth_year", starBirthYear);
 
-                rsStar.close();
-                starStatement.close();
-
                 String movieQuery = "SELECT title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
                 PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
                 movieStatement.setString(1, id);
@@ -91,6 +88,9 @@ public class SingleStarServlet extends HttpServlet {
                 rsMovies.close();
                 movieStatement.close();
             }
+
+            rsStar.close();
+            starStatement.close();
 
             // Write JSON string to output
             out.write(star.toString());
