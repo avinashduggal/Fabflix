@@ -9,4 +9,5 @@ kuanga5 (Aaron Kuang)
 - Created Git repository, set it up. -- Task 1
 - Launched AWS instance -- Task 2
 - Made the AWS instance work through the web -- Task 3
+- Added .gitignore -- Task 4
 
