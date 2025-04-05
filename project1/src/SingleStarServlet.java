@@ -68,26 +68,27 @@ public class SingleStarServlet extends HttpServlet {
             // Perform the query
             ResultSet rs = statement.executeQuery();
 
-            JsonArray jsonArray = new JsonArray();
-
-            // Iterate through each row of rs
-            while (rs.next()) {
+            // { star_name: ..., star_birth_year: ..., movies: [...]}
+            JsonObject star = new JsonObject();
+            if (rs.next()) {
+                // Add the name and birth year. This only needs to be done once.
                 String starName = rs.getString("name");
-                String starDob = rs.getString("birthYear");
-                String movieTitle = rs.getString("title");
-
-                // Create a JsonObject based on the data we retrieve from rs
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("star_name", starName);
-                jsonObject.addProperty("star_dob", starDob);
-                jsonObject.addProperty("movie_title", movieTitle);
-                jsonArray.add(jsonObject);
+                String starBirthYear = rs.getString("birthYear");
+                star.addProperty("star_name", starName);
+                star.addProperty("star_birth_year", starBirthYear);
+                // Generate the list of movies.
+                JsonArray movies = new JsonArray();
+                do {
+                    String movieTitle = rs.getString("title");
+                    movies.add(movieTitle);
+                } while(rs.next());
             }
+
             rs.close();
             statement.close();
 
             // Write JSON string to output
-            out.write(jsonArray.toString());
+            out.write(star.toString());
             // Set response status to 200 (OK)
             response.setStatus(200);
 
