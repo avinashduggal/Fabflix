@@ -55,7 +55,6 @@ public class SingleMovieServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            // This is optimized.
             String query = "SELECT title, year, director, g.name, s.name, rating FROM movies AS m JOIN stars_in_movies As sim ON m.id = sim.movieId JOIN stars AS s ON sim.starId = sim.id JOIN genres_in_movies AS gim ON gim.movieId = m.id JOIN genres AS g ON gim.genreId = g.id JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
 
             // Declare our statement
@@ -68,20 +67,28 @@ public class SingleMovieServlet extends HttpServlet {
             // Perform the query
             ResultSet rs = statement.executeQuery();
 
-            JsonArray jsonArray = new JsonArray();
-
-            // Iterate through each row of rs
-            while (rs.next()) {
-                String starName = rs.getString("name");
-                String starDob = rs.getString("birthYear");
+            JsonObject movie = new JsonObject();
+            if (rs.next()) {
+                // Add the title, year, director, and rating. This only needs to be done once.
                 String movieTitle = rs.getString("title");
-
-                // Create a JsonObject based on the data we retrieve from rs
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("star_name", starName);
-                jsonObject.addProperty("star_dob", starDob);
-                jsonObject.addProperty("movie_title", movieTitle);
-                jsonArray.add(jsonObject);
+                String movieYear = rs.getString("year");
+                String movieDirector = rs.getString("director");
+                String movieRating = rs.getString("rating");
+                movie.addProperty("movie_title", movieTitle);
+                movie.addProperty("movie_year", movieYear);
+                movie.addProperty("movie_director", movieDirector);
+                movie.addProperty("movie_rating", movieRating);
+                // Generate the list of genres and stars.
+                JsonArray genres = new JsonArray();
+                JsonArray stars = new JsonArray();
+                do {
+                    String genre = rs.getString("g.name");
+                    genres.add(genre);
+                    String star = rs.getString("s.name");
+                    stars.add(star);
+                } while(rs.next());
+                movie.addProperty("genres", genres);
+                movie.addProperty("stars", stars);
             }
             rs.close();
             statement.close();
