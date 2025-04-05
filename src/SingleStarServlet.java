@@ -55,37 +55,42 @@ public class SingleStarServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            String query = "SELECT name, birthYear, title FROM stars AS s JOIN stars_in_movies As sim ON s.id = sim.starId JOIN movies AS m ON sim.movieId = m.id WHERE s.id = ?;";
 
-            // Declare our statement
-            PreparedStatement statement = conn.prepareStatement(query);
+            // Get the star information first.
+            String starQuery = "SELECT id, name, birthYear FROM stars WHERE id = ?";
+            PreparedStatement starStatement = conn.prepareStatement(starQuery);
+            starStatement.setString(1, id);
+            ResultSet rsStar = starStatement.executeQuery();
 
-            // Set the parameter represented by "?" in the query to the id we get from url,
-            // num 1 indicates the first "?" in the query
-            statement.setString(1, id);
-
-            // Perform the query
-            ResultSet rs = statement.executeQuery();
-
-            // { star_name: ..., star_birth_year: ..., movies: [...]}
+            // Create the star JSON object.
             JsonObject star = new JsonObject();
-            if (rs.next()) {
+
+            if (rsStar.next()) {
                 // Add the name and birth year. This only needs to be done once.
-                String starName = rs.getString("name");
-                String starBirthYear = rs.getString("birthYear");
+                String starName = rsStar.getString("name");
+                String starBirthYear = rsStar.getString("birthYear");
                 star.addProperty("star_name", starName);
                 star.addProperty("star_birth_year", starBirthYear);
+
+                rsStar.close();
+                starStatement.close();
+
+                String movieQuery = "SELECT title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
+                PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
+                movieStatement.setString(1, id);
+                ResultSet rsMovies = starStatement.executeQuery();
+
                 // Generate the list of movies.
                 JsonArray movies = new JsonArray();
-                do {
-                    String movieTitle = rs.getString("title");
+                while (rsMovies.next()) {
+                    String movieTitle = rsMovies.getString("title");
                     movies.add(movieTitle);
-                } while(rs.next());
+                }
                 star.addProperty("movies", movies);
-            }
 
-            rs.close();
-            statement.close();
+                rsMovies.close();
+                movieStatement.close();
+            }
 
             // Write JSON string to output
             out.write(star.toString());
