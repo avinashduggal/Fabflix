@@ -26,11 +26,6 @@ CREATE TABLE genres (
     name varchar(32) NOT NULL
 );
 
-CREATE TABLE genres (
-    id int NOT NULL AUTO_INCREMENT,
-    name varchar(32) NOT NULL
-);
-
 CREATE TABLE genres_in_movies (
     genreId int NOT NULL,
     movieId varchar(10) NOT NULL,
