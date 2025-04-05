@@ -39,7 +39,6 @@ public class SingleStarServlet extends HttpServlet {
      * response)
      */
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-
         response.setContentType("application/json"); // Response mime type
 
         // Retrieve parameter id from url request.
@@ -56,7 +55,8 @@ public class SingleStarServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            String query = "SELECT * FROM (SELECT * FROM stars WHERE stars.id = ?) NATURAL JOIN stars_in_movies NATURAL JOIN movies";
+            // This is optimized.
+            String query = "SELECT name, birthYear, title FROM stars AS s JOIN stars_in_movies As sim ON s.id = sim.starId JOIN movies AS m ON sim.movieId = m.id WHERE s.id = ?;";
 
             // Declare our statement
             PreparedStatement statement = conn.prepareStatement(query);
@@ -72,27 +72,15 @@ public class SingleStarServlet extends HttpServlet {
 
             // Iterate through each row of rs
             while (rs.next()) {
-
-                String starId = rs.getString("starId");
                 String starName = rs.getString("name");
                 String starDob = rs.getString("birthYear");
-
-                String movieId = rs.getString("movieId");
                 String movieTitle = rs.getString("title");
-                String movieYear = rs.getString("year");
-                String movieDirector = rs.getString("director");
 
                 // Create a JsonObject based on the data we retrieve from rs
-
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("star_id", starId);
                 jsonObject.addProperty("star_name", starName);
                 jsonObject.addProperty("star_dob", starDob);
-                jsonObject.addProperty("movie_id", movieId);
                 jsonObject.addProperty("movie_title", movieTitle);
-                jsonObject.addProperty("movie_year", movieYear);
-                jsonObject.addProperty("movie_director", movieDirector);
-
                 jsonArray.add(jsonObject);
             }
             rs.close();
@@ -116,9 +104,6 @@ public class SingleStarServlet extends HttpServlet {
         } finally {
             out.close();
         }
-
         // Always remember to close db connection after usage. Here it's done by try-with-resources
-
     }
-
 }
