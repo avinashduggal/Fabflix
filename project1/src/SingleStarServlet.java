@@ -82,6 +82,7 @@ public class SingleStarServlet extends HttpServlet {
                     String movieTitle = rs.getString("title");
                     movies.add(movieTitle);
                 } while(rs.next());
+                star.addProperty("movies", movies);
             }
 
             rs.close();
