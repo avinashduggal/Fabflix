@@ -17,9 +17,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-// Declaring a WebServlet called SingleStarServlet, which maps to url "/api/single-star"
-@WebServlet(name = "SingleStarServlet", urlPatterns = "/api/single-star")
-public class SingleStarServlet extends HttpServlet {
+// Declaring a WebServlet called SingleMovieServlet, which maps to url "/api/single-movie"
+@WebServlet(name = "SingleMovieServlet", urlPatterns = "/api/single-movie")
+public class SingleMovieServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
 
     // Create a dataSource.
@@ -56,7 +56,7 @@ public class SingleStarServlet extends HttpServlet {
 
             // Construct a query with parameter represented by "?"
             // This is optimized.
-            String query = "SELECT name, birthYear, title FROM stars AS s JOIN stars_in_movies As sim ON s.id = sim.starId JOIN movies AS m ON sim.movieId = m.id WHERE s.id = ?;";
+            String query = "SELECT title, year, director, g.name, s.name, rating FROM movies AS m JOIN stars_in_movies As sim ON m.id = sim.movieId JOIN stars AS s ON sim.starId = sim.id JOIN genres_in_movies AS gim ON gim.movieId = m.id JOIN genres AS g ON gim.genreId = g.id JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
 
             // Declare our statement
             PreparedStatement statement = conn.prepareStatement(query);
