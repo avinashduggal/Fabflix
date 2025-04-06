@@ -61,6 +61,7 @@ public class TopTwentyMoviesServlet extends HttpServlet {
                 String movieYear = rsMovie.getString("year");
                 String movieDirector = rsMovie.getString("director");
                 String movieRating = rsMovie.getString("rating");
+                movie.addProperty("movie_id", movieId);
                 movie.addProperty("movie_title", movieTitle);
                 movie.addProperty("movie_year", movieYear);
                 movie.addProperty("movie_director", movieDirector);
