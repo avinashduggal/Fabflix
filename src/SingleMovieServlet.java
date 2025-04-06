@@ -55,43 +55,60 @@ public class SingleMovieServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            String query = "SELECT title, year, director, g.name, s.name, rating FROM movies AS m JOIN stars_in_movies As sim ON m.id = sim.movieId JOIN stars AS s ON sim.starId = sim.id JOIN genres_in_movies AS gim ON gim.movieId = m.id JOIN genres AS g ON gim.genreId = g.id JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
+            String movieQuery = "SELECT title, year, director, rating FROM movies AS m JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
 
             // Declare our statement
-            PreparedStatement statement = conn.prepareStatement(query);
+            PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
 
             // Set the parameter represented by "?" in the query to the id we get from url,
             // num 1 indicates the first "?" in the query
-            statement.setString(1, id);
+            movieStatement.setString(1, id);
 
             // Perform the query
-            ResultSet rs = statement.executeQuery();
+            ResultSet rsMovie = movieStatement.executeQuery();
 
             JsonObject movie = new JsonObject();
-            if (rs.next()) {
+            if (rsMovie.next()) {
                 // Add the title, year, director, and rating. This only needs to be done once.
-                String movieTitle = rs.getString("title");
-                String movieYear = rs.getString("year");
-                String movieDirector = rs.getString("director");
-                String movieRating = rs.getString("rating");
+                String movieTitle = rsMovie.getString("title");
+                String movieYear = rsMovie.getString("year");
+                String movieDirector = rsMovie.getString("director");
+                String movieRating = rsMovie.getString("rating");
                 movie.addProperty("movie_title", movieTitle);
                 movie.addProperty("movie_year", movieYear);
                 movie.addProperty("movie_director", movieDirector);
                 movie.addProperty("movie_rating", movieRating);
-                // Generate the list of genres and stars.
+
+                // Add the genres.
+                String genreQuery = "SELECT name FROM genres AS g JOIN genres_in_movies AS gim ON gim.genreId = g.id WHERE gim.movieId = ?;";
+                PreparedStatement genreStatement = conn.prepareStatement(genreQuery);
+                genreStatement.setString(1, id);
+                ResultSet rsGenre = genreStatement.executeQuery();
                 JsonArray genres = new JsonArray();
-                JsonArray stars = new JsonArray();
-                do {
-                    String genre = rs.getString("g.name");
+                while (rsGenre.next()) {
+                    String genre = rsGenre.getString("name");
                     genres.add(genre);
-                    String star = rs.getString("s.name");
-                    stars.add(star);
-                } while(rs.next());
+                }
                 movie.addProperty("genres", genres);
+                rsGenre.close();
+                genreStatement.close();
+
+                // Add the stars.
+                String starQuery = "SELECT name FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id WHERE sim.movieId = ?;";
+                PreparedStatement starStatement = conn.prepareStatement(starQuery);
+                starStatement.setString(1, id);
+                ResultSet rsStar = starStatement.executeQuery();
+                JsonArray stars = new JsonArray();
+                while (rsStar.next()) {
+                    String star = rsStar.getString("name");
+                    stars.add(star);
+                }
                 movie.addProperty("stars", stars);
+                rsStar.close();
+                starStatement.close();
             }
-            rs.close();
-            statement.close();
+            rsMovie.close();
+            movieStatement.close();
 
             // Write JSON string to output
             out.write(jsonArray.toString());
