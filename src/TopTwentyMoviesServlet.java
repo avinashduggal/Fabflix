@@ -53,7 +53,6 @@ public class TopTwentyMoviesServlet extends HttpServlet {
             PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
             ResultSet rsMovie = movieStatement.executeQuery();
 
-            JsonObject home = new JsonObject();
             JsonArray movies = new JsonArray();
             while (rsMovie.next()) {
                 JsonObject movie = new JsonObject();
@@ -98,14 +97,12 @@ public class TopTwentyMoviesServlet extends HttpServlet {
                 // Add the movie to the JsonArray.
                 movies.add(movie);
             }
-            // Add the JsonArray to the home JsonObject.
-            home.add("movies", movies);
 
             rsMovie.close();
             movieStatement.close();
 
             // Write JSON string to output
-            out.write(home.toString());
+            out.write(movies.toString());
             // Set response status to 200 (OK)
             response.setStatus(200);
 
