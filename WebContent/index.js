@@ -17,7 +17,7 @@ function displayTopTwenty(resultData) {
         let rowHTML = "";
         rowHTML += "<tr>";
         // Title
-        rowHTML += "<th>" + resultData[i]['movie_title']  + "</th>";
+        rowHTML += '<th><a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">' + resultData[i]['movie_title'] + '<\a><\th>';
         // Year
         rowHTML += "<th>" + resultData[i]['movie_year']  + "</th>";
         // Director
@@ -49,15 +49,10 @@ function displayTopTwenty(resultData) {
     }
 }
 
-
-/**
- * Once this .js is loaded, following scripts will be executed by the browser
- */
-
 // Makes the HTTP GET request and registers on success callback function handleStarResult
 jQuery.ajax({
     dataType: "json", // Setting return data type
     method: "GET", // Setting request method
-    url: "api/movies-home", // Setting request url, which is mapped by StarsServlet in Stars.java
-    success: (resultData) => displayTopTwenty(resultData) // Setting callback function to handle data returned successfully by the StarsServlet
+    url: "api/movies-home",
+    success: (resultData) => displayTopTwenty(resultData)
 });
