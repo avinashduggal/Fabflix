@@ -83,7 +83,7 @@ public class SingleStarServlet extends HttpServlet {
                     String movieTitle = rsMovies.getString("title");
                     movies.add(movieTitle);
                 }
-                star.addProperty("movies", movies);
+                star.add("movies", movies);
 
                 rsMovies.close();
                 movieStatement.close();

@@ -89,7 +89,7 @@ public class SingleMovieServlet extends HttpServlet {
                     String genre = rsGenre.getString("name");
                     genres.add(genre);
                 }
-                movie.addProperty("genres", genres);
+                movie.add("genres", genres);
                 rsGenre.close();
                 genreStatement.close();
 
@@ -103,7 +103,7 @@ public class SingleMovieServlet extends HttpServlet {
                     String star = rsStar.getString("name");
                     stars.add(star);
                 }
-                movie.addProperty("stars", stars);
+                movie.add("stars", stars);
                 rsStar.close();
                 starStatement.close();
             }
@@ -111,7 +111,7 @@ public class SingleMovieServlet extends HttpServlet {
             movieStatement.close();
 
             // Write JSON string to output
-            out.write(jsonArray.toString());
+            out.write(movie.toString());
             // Set response status to 200 (OK)
             response.setStatus(200);
 
