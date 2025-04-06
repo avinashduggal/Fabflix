@@ -9,7 +9,7 @@ function displayTopTwenty(resultData) {
 
     // Populate the star table
     // Find the empty table body by id "star_table_body"
-    let starTableBodyElement = jQuery("#movie_table_body");
+    let movieTableBodyElement = jQuery("#movie_table_body");
 
     // Iterate through resultData, no more than 20 entries
     for (let i = 0; i < Math.min(20, resultData.length); ++i) {
@@ -45,7 +45,7 @@ function displayTopTwenty(resultData) {
         rowHTML += "</tr>";
 
         // Append the row created to the table body, which will refresh the page
-        starTableBodyElement.append(rowHTML);
+        movieTableBodyElement.append(rowHTML);
     }
 }
 
