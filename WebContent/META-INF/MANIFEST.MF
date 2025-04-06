@@ -1,4 +1,3 @@
 Manifest-Version: 1.0
 Built-By: CS122B
-Class-Path:
 
