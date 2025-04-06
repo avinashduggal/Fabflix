@@ -81,13 +81,17 @@ public class TopTwentyMoviesServlet extends HttpServlet {
                 genreStatement.close();
 
                 // Add the stars.
-                String starQuery = "SELECT name FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id WHERE sim.movieId = ? LIMIT 3;";
+                String starQuery = "SELECT s.id, name FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id WHERE sim.movieId = ? LIMIT 3;";
                 PreparedStatement starStatement = conn.prepareStatement(starQuery);
                 starStatement.setString(1, movieId);
                 ResultSet rsStar = starStatement.executeQuery();
                 JsonArray stars = new JsonArray();
                 while (rsStar.next()) {
-                    String star = rsStar.getString("name");
+                    JsonObject star = new JsonObject();
+                    String id = rsStar.getString("s.id");
+                    String name = rsStar.getString("name");
+                    star.addProperty("star_id", id);
+                    star.addProperty("star_name", name);
                     stars.add(star);
                 }
                 movie.add("stars", stars);
