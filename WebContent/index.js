@@ -15,7 +15,7 @@ function displayTopTwenty(resultData) {
         let rowHTML = "";
         rowHTML += "<tr>";
         // Title
-        rowHTML += '<th><a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">' + resultData[i]['movie_title'] + '<\a></th>';
+        rowHTML += '<th><a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">' + resultData[i]['movie_title'] + '</a></th>';
         // Year
         rowHTML += "<th>" + resultData[i]['movie_year']  + "</th>";
         // Director
@@ -33,10 +33,10 @@ function displayTopTwenty(resultData) {
         rowHTML += "<th>";
         let starLen = resultData[i]['stars'].length;
         for (let j = 0; j < Math.min(2, starLen - 1); ++j) {
-            rowHTML += '<a href="single-star.html?id=' + resultData[i]['stars'][j]['star_id'] + '">' + resultData[i]['stars'][j]['star_name'] + '<\a>' + ', ';
+            rowHTML += '<a href="single-star.html?id=' + resultData[i]['stars'][j]['star_id'] + '">' + resultData[i]['stars'][j]['star_name'] + '</a>' + ', ';
         }
         if (starLen > 0)
-            rowHTML += '<a href="single-star.html?id=' + resultData[i]['stars'][starLen - 1]['star_id'] + '">' + resultData[i]['stars'][starLen - 1]['star_name'] + '<\a>'
+            rowHTML += '<a href="single-star.html?id=' + resultData[i]['stars'][starLen - 1]['star_id'] + '">' + resultData[i]['stars'][starLen - 1]['star_name'] + '</a>'
         rowHTML += "</th>";
         // Rating
         rowHTML += "<th>" + resultData[i]["movie_rating"] + "</th>";
