@@ -5,10 +5,8 @@
  * @param resultData jsonObject
  */
 function displayTopTwenty(resultData) {
-    console.log("handleStarResult: populating star table from resultData");
+    console.log("displayTopTwenty: Displaying the Top 20 movies.");
 
-    // Populate the star table
-    // Find the empty table body by id "star_table_body"
     let movieTableBodyElement = jQuery("#movie_table_body");
 
     // Iterate through resultData, no more than 20 entries
@@ -49,7 +47,7 @@ function displayTopTwenty(resultData) {
     }
 }
 
-// Makes the HTTP GET request and registers on success callback function handleStarResult
+// Makes the HTTP GET request and registers on success callback function displayTopTwenty
 jQuery.ajax({
     dataType: "json", // Setting return data type
     method: "GET", // Setting request method
