@@ -15,7 +15,7 @@ function displayTopTwenty(resultData) {
         let rowHTML = "";
         rowHTML += "<tr>";
         // Title
-        rowHTML += '<th><a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">' + resultData[i]['movie_title'] + '<\a><\th>';
+        rowHTML += '<th><a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">' + resultData[i]['movie_title'] + '<\a></th>';
         // Year
         rowHTML += "<th>" + resultData[i]['movie_year']  + "</th>";
         // Director
