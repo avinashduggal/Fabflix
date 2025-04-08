@@ -5,9 +5,9 @@
  2. Project 1 Contributions by each member:
 
 kuanga5 (Aaron Kuang)
-- Created CS 122B team. -- Task 1
-- Created Git repository, set it up. -- Task 1
-- Launched AWS instance -- Task 2
-- Made the AWS instance work through the web -- Task 3
-- Added .gitignore -- Task 4
-- Copied over movie-data.sql and created the DDL file -- Task 5
+- Created Git Team. -- Task 1
+- Launched AWS instance. -- Task 2
+- Installed Java, MySQL, and Tomcat on AWS. -- Task 3
+- Added .gitignore to the repository. -- Task 4
+- Copied over movie-data.sql and wrote create_table.sql. -- Task 5
+- Created a skeletal Movies List webpage along with its corresponding servlet. -- Task 6
