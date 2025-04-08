@@ -6,8 +6,7 @@
 
 kuanga5 (Aaron Kuang)
 - Created Git Team. -- Task 1
-- Launched AWS instance. -- Task 2
-- Installed Java, MySQL, and Tomcat on AWS. -- Task 3
+- Launched AWS instance, installed software on it -- Task 2/3
 - Added .gitignore to the repository. -- Task 4
 - Copied over movie-data.sql and wrote create_table.sql. -- Task 5
 - Configured the Maven project files. -- Task 6
