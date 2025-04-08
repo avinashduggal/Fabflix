@@ -11,3 +11,6 @@ kuanga5 (Aaron Kuang)
 - Made the AWS instance work through the web -- Task 3
 - Added .gitignore -- Task 4
 
+avinashd (Avinash Duggal)
+- Joined CS 122B team. -- Task 1
+- Joined Git repository. -- Task 1
