@@ -11,4 +11,4 @@ kuanga5 (Aaron Kuang)
 - Added .gitignore to the repository. -- Task 4
 - Copied over movie-data.sql and wrote create_table.sql. -- Task 5
 - Configured the Maven project files. -- Task 6
-- Created a skeletal Movies List webpage along with its corresponding servlet. -- Task 6
+- Created a (minimally required) Movies List webpage along with its corresponding servlet. -- Task 6
