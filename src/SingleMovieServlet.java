@@ -34,6 +34,21 @@ public class SingleMovieServlet extends HttpServlet {
         }
     }
 
+    private void addField(Connection conn, String id, String mainTable, String jointTable, String jointField, JsonObject movie) throws Exception {
+        String genreQuery = "SELECT name FROM " + mainTable + " AS mt JOIN " + jointTable + " AS jt ON jt." + jointField + " = mt.id WHERE jt.movieId = ?;";
+        try (PreparedStatement statement = conn.prepareStatement(genreQuery)) {
+            statement.setString(1, id);
+            try(ResultSet rs = statement.executeQuery()) {
+                JsonArray fields = new JsonArray();
+                while (rs.next()) {
+                    String field = rs.getString("name");
+                    fields.add(field);
+                }
+                movie.add(mainTable, fields);
+            }
+        }
+    }
+
     /**
      * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse
      * response)
@@ -47,87 +62,77 @@ public class SingleMovieServlet extends HttpServlet {
         // The log message can be found in localhost log
         request.getServletContext().log("getting id: " + id);
 
-        // Output stream to STDOUT
-        PrintWriter out = response.getWriter();
+        // Print to STDOUT.
+        try(PrintWriter out = response.getWriter()) {
+            // Get a connection from dataSource.
+            try(Connection conn = dataSource.getConnection()) {
+                // Construct a query with parameter represented by "?"
+                String movieQuery = "SELECT title, year, director, rating FROM movies AS m JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
 
-        // Get a connection from dataSource and let resource manager close the connection after usage.
-        try (Connection conn = dataSource.getConnection()) {
-            // Get a connection from dataSource
+                // Declare our statement.
+                try (PreparedStatement movieStatement = conn.prepareStatement(movieQuery)) {
+                    // Set the parameter represented by "?" in the query to the id we get from url,
+                    movieStatement.setString(1, id);
 
-            // Construct a query with parameter represented by "?"
-            String movieQuery = "SELECT title, year, director, rating FROM movies AS m JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
+                    // Perform the query.
+                    try(ResultSet rsMovie = movieStatement.executeQuery()) {
+                        JsonObject movie = new JsonObject();
+                        if (rsMovie.next()) {
+                            // Add the title, year, director, and rating. This only needs to be done once.
+                            String movieTitle = rsMovie.getString("title");
+                            String movieYear = rsMovie.getString("year");
+                            String movieDirector = rsMovie.getString("director");
+                            String movieRating = rsMovie.getString("rating");
+                            movie.addProperty("movie_title", movieTitle);
+                            movie.addProperty("movie_year", movieYear);
+                            movie.addProperty("movie_director", movieDirector);
+                            movie.addProperty("movie_rating", movieRating);
 
-            // Declare our statement
-            PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
+                            // Add the genres.
+                            String genreQuery = "SELECT name FROM genres AS g JOIN genres_in_movies AS gim ON gim.genreId = g.id WHERE gim.movieId = ?;";
+                            try (PreparedStatement genreStatement = conn.prepareStatement(genreQuery)) {
+                                genreStatement.setString(1, id);
+                                try(ResultSet rsGenre = genreStatement.executeQuery()) {
+                                    JsonArray genres = new JsonArray();
+                                    while (rsGenre.next()) {
+                                        String genre = rsGenre.getString("name");
+                                        genres.add(genre);
+                                    }
+                                    movie.add("genres", genres);
+                                }
+                            }
 
-            // Set the parameter represented by "?" in the query to the id we get from url,
-            // num 1 indicates the first "?" in the query
-            movieStatement.setString(1, id);
-
-            // Perform the query
-            ResultSet rsMovie = movieStatement.executeQuery();
-
-            JsonObject movie = new JsonObject();
-            if (rsMovie.next()) {
-                // Add the title, year, director, and rating. This only needs to be done once.
-                String movieTitle = rsMovie.getString("title");
-                String movieYear = rsMovie.getString("year");
-                String movieDirector = rsMovie.getString("director");
-                String movieRating = rsMovie.getString("rating");
-                movie.addProperty("movie_title", movieTitle);
-                movie.addProperty("movie_year", movieYear);
-                movie.addProperty("movie_director", movieDirector);
-                movie.addProperty("movie_rating", movieRating);
-
-                // Add the genres.
-                String genreQuery = "SELECT name FROM genres AS g JOIN genres_in_movies AS gim ON gim.genreId = g.id WHERE gim.movieId = ?;";
-                PreparedStatement genreStatement = conn.prepareStatement(genreQuery);
-                genreStatement.setString(1, id);
-                ResultSet rsGenre = genreStatement.executeQuery();
-                JsonArray genres = new JsonArray();
-                while (rsGenre.next()) {
-                    String genre = rsGenre.getString("name");
-                    genres.add(genre);
+                            // Add the stars.
+                            String starQuery = "SELECT name FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id WHERE sim.movieId = ?;";
+                            try (PreparedStatement starStatement = conn.prepareStatement(starQuery)) {
+                                starStatement.setString(1, id);
+                                try(ResultSet rsStar = starStatement.executeQuery()) {
+                                    JsonArray stars = new JsonArray();
+                                    while (rsStar.next()) {
+                                        String star = rsStar.getString("name");
+                                        stars.add(star);
+                                    }
+                                    movie.add("stars", stars);
+                                }
+                            }
+                        }
+                        // Write JSON string to output
+                        out.write(movie.toString());
+                    }
                 }
-                movie.add("genres", genres);
-                rsGenre.close();
-                genreStatement.close();
+                // Set response status to 200 (OK)
+                response.setStatus(200);
+            } catch (Exception e) {
+                // Write error message JSON object to output
+                JsonObject jsonObject = new JsonObject();
+                jsonObject.addProperty("errorMessage", e.getMessage());
+                out.write(jsonObject.toString());
 
-                // Add the stars.
-                String starQuery = "SELECT name FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id WHERE sim.movieId = ?;";
-                PreparedStatement starStatement = conn.prepareStatement(starQuery);
-                starStatement.setString(1, id);
-                ResultSet rsStar = starStatement.executeQuery();
-                JsonArray stars = new JsonArray();
-                while (rsStar.next()) {
-                    String star = rsStar.getString("name");
-                    stars.add(star);
-                }
-                movie.add("stars", stars);
-                rsStar.close();
-                starStatement.close();
+                // Log error to localhost log
+                request.getServletContext().log("Error:", e);
+                // Set response status to 500 (Internal Server Error)
+                response.setStatus(500);
             }
-            rsMovie.close();
-            movieStatement.close();
-
-            // Write JSON string to output
-            out.write(movie.toString());
-            // Set response status to 200 (OK)
-            response.setStatus(200);
-
-        } catch (Exception e) {
-            // Write error message JSON object to output
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("errorMessage", e.getMessage());
-            out.write(jsonObject.toString());
-
-            // Log error to localhost log
-            request.getServletContext().log("Error:", e);
-            // Set response status to 500 (Internal Server Error)
-            response.setStatus(500);
-        } finally {
-            out.close();
         }
-        // Always remember to close db connection after usage. Here it's done by try-with-resources
     }
 }
