@@ -10,3 +10,7 @@ kuanga5 (Aaron Kuang)
 - Wrote create_table.sql, added .gitignore, added movie-data.sql -- Task 4/5
 - Configured the Maven project files. -- Task 6
 - Created a (minimally required) Movies List webpage along with its corresponding servlet. -- Task 6
+
+avinashd (Avinash Duggal)
+- Joined CS 122B team. -- Task 1
+- Joined Git repository. -- Task 1

@@ -23,12 +23,8 @@ CREATE TABLE stars_in_movies (
 
 CREATE TABLE genres (
     id int NOT NULL AUTO_INCREMENT,
-    name varchar(32) NOT NULL
-);
-
-CREATE TABLE genres (
-    id int NOT NULL AUTO_INCREMENT,
-    name varchar(32) NOT NULL
+    name varchar(32) NOT NULL,
+    PRIMARY KEY (id)
 );
 
 CREATE TABLE genres_in_movies (
