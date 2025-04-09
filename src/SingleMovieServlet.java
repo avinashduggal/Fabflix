@@ -34,7 +34,7 @@ public class SingleMovieServlet extends HttpServlet {
         }
     }
 
-    private void addField(Connection conn, String id, String mainTable, String jointTable, String jointField, JsonObject movie) throws Exception {
+    private void addFieldArray(Connection conn, String id, String mainTable, String jointTable, String jointField, JsonObject movie) throws Exception {
         String genreQuery = "SELECT name FROM " + mainTable + " AS mt JOIN " + jointTable + " AS jt ON jt." + jointField + " = mt.id WHERE jt.movieId = ?;";
         try (PreparedStatement statement = conn.prepareStatement(genreQuery)) {
             statement.setString(1, id);
@@ -47,6 +47,11 @@ public class SingleMovieServlet extends HttpServlet {
                 movie.add(mainTable, fields);
             }
         }
+    }
+
+    private void addFieldProperty(ResultSet rs, String field, JsonObject movie) throws Exception {
+        String fieldData = rs.getString(field);
+        movie.addProperty("movie_" + field, fieldData);
     }
 
     /**
@@ -78,43 +83,15 @@ public class SingleMovieServlet extends HttpServlet {
                     try(ResultSet rsMovie = movieStatement.executeQuery()) {
                         JsonObject movie = new JsonObject();
                         if (rsMovie.next()) {
-                            // Add the title, year, director, and rating. This only needs to be done once.
-                            String movieTitle = rsMovie.getString("title");
-                            String movieYear = rsMovie.getString("year");
-                            String movieDirector = rsMovie.getString("director");
-                            String movieRating = rsMovie.getString("rating");
-                            movie.addProperty("movie_title", movieTitle);
-                            movie.addProperty("movie_year", movieYear);
-                            movie.addProperty("movie_director", movieDirector);
-                            movie.addProperty("movie_rating", movieRating);
+                            // Add the title, year, director, and rating.
+                            addFieldProperty(rsMovie, "title", movie);
+                            addFieldProperty(rsMovie, "year", movie);
+                            addFieldProperty(rsMovie, "director", movie);
+                            addFieldProperty(rsMovie, "rating", movie);
 
-                            // Add the genres.
-                            String genreQuery = "SELECT name FROM genres AS g JOIN genres_in_movies AS gim ON gim.genreId = g.id WHERE gim.movieId = ?;";
-                            try (PreparedStatement genreStatement = conn.prepareStatement(genreQuery)) {
-                                genreStatement.setString(1, id);
-                                try(ResultSet rsGenre = genreStatement.executeQuery()) {
-                                    JsonArray genres = new JsonArray();
-                                    while (rsGenre.next()) {
-                                        String genre = rsGenre.getString("name");
-                                        genres.add(genre);
-                                    }
-                                    movie.add("genres", genres);
-                                }
-                            }
-
-                            // Add the stars.
-                            String starQuery = "SELECT name FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id WHERE sim.movieId = ?;";
-                            try (PreparedStatement starStatement = conn.prepareStatement(starQuery)) {
-                                starStatement.setString(1, id);
-                                try(ResultSet rsStar = starStatement.executeQuery()) {
-                                    JsonArray stars = new JsonArray();
-                                    while (rsStar.next()) {
-                                        String star = rsStar.getString("name");
-                                        stars.add(star);
-                                    }
-                                    movie.add("stars", stars);
-                                }
-                            }
+                            // Add the genres and stars.
+                            addFieldArray(conn, id, "genres", "genres_in_movies", "genreId", movie);
+                            addFieldArray(conn, id, "stars", "stars_in_movies", "starId", movie);
                         }
                         // Write JSON string to output
                         out.write(movie.toString());
