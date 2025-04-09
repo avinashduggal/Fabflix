@@ -67,6 +67,10 @@ local.properties
 # User-specific stuff:
 .idea/**/workspace.xml
 .idea/**/tasks.xml
+.idea/**/compiler.xml
+.idea/**/misc.xml
+.idea/**/vcs.xml
+.idea/**/jarRepositories.xml
 .idea/dictionaries
 
 # Sensitive or high-churn files:
