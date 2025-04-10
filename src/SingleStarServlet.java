@@ -75,7 +75,7 @@ public class SingleStarServlet extends HttpServlet {
                 String movieQuery = "SELECT title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
                 PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
                 movieStatement.setString(1, id);
-                ResultSet rsMovies = starStatement.executeQuery();
+                ResultSet rsMovies = movieStatement.executeQuery();
 
                 // Generate the list of movies.
                 JsonArray movies = new JsonArray();
