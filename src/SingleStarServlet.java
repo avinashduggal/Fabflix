@@ -70,7 +70,7 @@ public class SingleStarServlet extends HttpServlet {
                 String starName = rsStar.getString("name");
                 star.addProperty("star_name", starName);
 
-                String starBirthYear = rsStar.getString("birthYear")
+                String starBirthYear = rsStar.getString("birthYear");
                 if (rsStar.wasNull()) {
                     star.addProperty("star_birth_year", "N/A");
                 }
