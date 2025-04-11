@@ -52,5 +52,6 @@ jQuery.ajax({
     dataType: "json", // Setting return data type
     method: "GET", // Setting request method
     url: "api/movies-home",
-    success: (resultData) => displayTopTwenty(resultData)
+    success: (resultData) => displayTopTwenty(resultData),
+    error: (error) => console.log("Error fetching movie list data", error)
 });
