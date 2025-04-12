@@ -1,3 +1,6 @@
+CREATE DATABASE moviedb;
+USE moviedb;
+
 CREATE TABLE movies (
     id varchar(10) NOT NULL,
     title varchar(100) NOT NULL,
