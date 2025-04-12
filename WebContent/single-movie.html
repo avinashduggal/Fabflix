@@ -1,0 +1,55 @@
+<!-- File adopted from CS122B API example. -->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+        integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+  <link rel="stylesheet" href="fabflix.css">
+
+  <title>Single Star Page</title>
+</head>
+<body>
+
+<p><a href="index.html" class="btn btn-secondary">Back to Movie List</a></p>
+
+<h1 id="title">Title</h1>
+
+<h2>Year: <span id="year"></span></h2>
+<h4>Rating: <span id="rating"></span></h4>
+<h2>Director: <span id="director"></span></h2>
+
+<table id=genre_table class="table table-striped border">
+  <thead>
+  <tr>
+    <th>Genres</th>
+  </tr>
+  </thead>
+
+  <tbody id=genre_table_body></tbody>
+</table>
+
+
+<table id=star_table class="table table-striped">
+  <thead>
+  <tr>
+    <th>Stars</th>
+  </tr>
+  </thead>
+
+  <tbody id=star_table_body></tbody>
+</table>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script src="single-movie.js"></script>
+</body>
+</html>

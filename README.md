@@ -12,5 +12,8 @@ kuanga5 (Aaron Kuang)
 - Created a (minimally required) Movies List webpage along with its corresponding servlet. -- Task 6
 
 avinashd (Avinash Duggal)
-- Joined CS 122B team. -- Task 1
 - Joined Git repository. -- Task 1
+- Set up everything locally Task 3/4
+- Added to gitignore - Task 4
+- Completed the SingleStar related files -- Task 6
+- Completed the SingleMovie related files -- Task 6

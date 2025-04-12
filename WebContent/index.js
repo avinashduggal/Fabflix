@@ -14,6 +14,8 @@ function displayTopTwenty(resultData) {
         // Concatenate the html tags with resultData jsonObject
         let rowHTML = "";
         rowHTML += "<tr>";
+        //Rank
+        rowHTML += '<th><center>' + String(i+1) + '</center></th>';
         // Title
         rowHTML += '<th><a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">' + resultData[i]['movie_title'] + '</a> </th>'
         // Year
@@ -39,7 +41,7 @@ function displayTopTwenty(resultData) {
             rowHTML += '<a href="single-star.html?id=' + resultData[i]['stars'][starLen - 1]['star_id'] + '">' + resultData[i]['stars'][starLen - 1]['star_name'] + '</a>'
         rowHTML += "</th>";
         // Rating
-        rowHTML += "<th>" + resultData[i]["movie_rating"] + "</th>";
+        rowHTML += "<th><center>" + resultData[i]["movie_rating"] + "</center></th>";
         rowHTML += "</tr>";
 
         // Append the row created to the table body, which will refresh the page
@@ -52,5 +54,6 @@ jQuery.ajax({
     dataType: "json", // Setting return data type
     method: "GET", // Setting request method
     url: "api/movies-home",
-    success: (resultData) => displayTopTwenty(resultData)
+    success: (resultData) => displayTopTwenty(resultData),
+    error: (error) => console.log("Error fetching movie list data", error)
 });

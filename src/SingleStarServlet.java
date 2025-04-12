@@ -68,20 +68,31 @@ public class SingleStarServlet extends HttpServlet {
             if (rsStar.next()) {
                 // Add the name and birth year. This only needs to be done once.
                 String starName = rsStar.getString("name");
-                String starBirthYear = rsStar.getString("birthYear");
                 star.addProperty("star_name", starName);
-                star.addProperty("star_birth_year", starBirthYear);
 
-                String movieQuery = "SELECT title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
+                String starBirthYear = rsStar.getString("birthYear");
+                if (rsStar.wasNull()) {
+                    star.addProperty("star_birth_year", "N/A");
+                }
+                else {
+                    star.addProperty("star_birth_year", starBirthYear);
+                }
+
+                String movieQuery = "SELECT m.id, m.title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
                 PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
                 movieStatement.setString(1, id);
-                ResultSet rsMovies = starStatement.executeQuery();
+                ResultSet rsMovies = movieStatement.executeQuery();
 
                 // Generate the list of movies.
                 JsonArray movies = new JsonArray();
                 while (rsMovies.next()) {
+                    String movieID = rsMovies.getString("id");
                     String movieTitle = rsMovies.getString("title");
-                    movies.add(movieTitle);
+
+                    JsonObject movieObj = new JsonObject();
+                    movieObj.addProperty("movie_id", movieID);
+                    movieObj.addProperty("movie_title", movieTitle);
+                    movies.add(movieObj);
                 }
                 star.add("movies", movies);
 
