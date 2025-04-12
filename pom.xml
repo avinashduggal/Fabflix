@@ -26,7 +26,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>cs122b-project1-real-eyes</finalName>
+        <finalName>fabflix-real-eyes</finalName>
         <sourceDirectory>src</sourceDirectory>
         <plugins>
             <plugin>
