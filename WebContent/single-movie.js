@@ -22,7 +22,7 @@ function singleMovie(resultData) {
     $("#title").text(resultData.movie_title);
     $("#year").text(resultData.movie_year);
     $("#director").text(resultData.movie_director);
-    $("#rating").text("Rating: " + resultData.movie_rating);
+    $("#rating").text(resultData.movie_rating);
 
     // Process genres.
     let genreTableBodyElement = jQuery("#genre_table_body");
