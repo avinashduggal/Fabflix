@@ -4,6 +4,17 @@ body {
     padding: 20px;
 }
 
+.aesthetic-table-header {
+    background-color: #7289D7;
+}
+
+#movie_table_body, #star_table_body, #genre_table_body {
+    background-color: #102361;
+}
+
+a {
+    color: #43ABC9;
+}
 h1 {
     padding-bottom: 10px;
     text-align: center;
