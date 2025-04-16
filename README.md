@@ -1,4 +1,4 @@
-﻿Project 2README.md:
+﻿Project 2 README.md:
 
  1. Demo Video URL:
 
