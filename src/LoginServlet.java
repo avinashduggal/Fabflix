@@ -1,3 +1,5 @@
+// Code adopted from CS 122B Login Example.
+
 import com.google.gson.JsonObject;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
