@@ -25,10 +25,8 @@ public class SingleStarServlet extends HttpServlet {
     private static final String STAR_QUERY = "SELECT id, name, birthYear FROM stars WHERE id = ?";
     private static final String MOVIE_QUERY = "SELECT m.id, m.title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
 
-    // Create a dataSource.
     private DataSource dataSource;
 
-    // Initialize with a connection to the moviedb database.
     public void init(ServletConfig config) {
         try {
             dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
@@ -54,7 +52,7 @@ public class SingleStarServlet extends HttpServlet {
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.setContentType("application/json"); // Response mime type
+        response.setContentType("application/json");
 
         String id = request.getParameter("id");
         request.getServletContext().log("getting id: " + id);
