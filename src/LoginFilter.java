@@ -7,36 +7,22 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
 
-/**
- * Servlet Filter implementation class LoginFilter
- */
 @WebFilter(filterName = "LoginFilter", urlPatterns = "/*")
 public class LoginFilter implements Filter {
     private final ArrayList<String> allowedURIs = new ArrayList<>();
 
-    /**
-     * @see Filter#doFilter(ServletRequest, ServletResponse, FilterChain)
-     */
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        System.out.println("LoginFilter: " + httpRequest.getRequestURI());
+        String uri = httpRequest.getRequestURI();
+        System.out.println("LoginFilter: " + uri);
 
-        // Check if this URL is allowed to access without logging in
-        if (this.isUrlAllowedWithoutLogin(httpRequest.getRequestURI())) {
-            // Keep default action: pass along the filter chain
+        if (this.isUrlAllowedWithoutLogin(uri) || httpRequest.getSession().getAttribute("user") != null)
             chain.doFilter(request, response);
-            return;
-        }
-
-        // Redirect to login page if the "user" attribute doesn't exist in session
-        if (httpRequest.getSession().getAttribute("user") == null) {
+        else
             httpResponse.sendRedirect("login.html");
-        } else {
-            chain.doFilter(request, response);
-        }
     }
 
     private boolean isUrlAllowedWithoutLogin(String requestURI) {
@@ -47,6 +33,7 @@ public class LoginFilter implements Filter {
         allowedURIs.add("login.html");
         allowedURIs.add("login.js");
         allowedURIs.add("api/login");
+        allowedURIs.add("api/logout");
         allowedURIs.add("fabflix.css");
     }
 
