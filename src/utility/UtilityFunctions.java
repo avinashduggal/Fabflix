@@ -1,5 +1,6 @@
 package utility;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,11 +17,22 @@ public class UtilityFunctions {
         response.setStatus(status);
     }
 
+    public static void writeResponse(JsonArray jsonArray, HttpServletResponse response, int status) throws IOException {
+        try (PrintWriter out = response.getWriter()) {
+            out.write(jsonArray.toString());
+        }
+        response.setStatus(status);
+    }
+
     public static void reportError(Exception e, HttpServletRequest request, HttpServletResponse response) throws IOException {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("errorMessage", e.getMessage());
         request.getServletContext().log("Error:", e);
         writeResponse(jsonObject, response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    }
+
+    public static void reportSuccess(JsonArray jsonArray, HttpServletResponse response) throws IOException {
+        writeResponse(jsonArray, response, HttpServletResponse.SC_OK);
     }
 
     public static void reportSuccess(JsonObject jsonObject, HttpServletResponse response) throws IOException {
