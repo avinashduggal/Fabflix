@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class UtilityFunctions {
     public static void writeResponse(JsonObject jsonObject, HttpServletResponse response, int status) throws IOException {
@@ -39,12 +40,12 @@ public class UtilityFunctions {
         writeResponse(jsonObject, response, HttpServletResponse.SC_OK);
     }
 
-    public static void addFieldProperty(ResultSet rs, String field, JsonObject obj, String item) throws Exception {
+    public static void addFieldProperty(ResultSet rs, String field, JsonObject obj, String item) throws SQLException {
         String fieldData = rs.getString(field);
         obj.addProperty(item + "_" + field, fieldData);
     }
 
-    public static void addFieldPropertiesWithArray(ResultSet rs, String[] fieldArray, JsonObject obj, String item) throws Exception {
+    public static void addFieldPropertiesWithArray(ResultSet rs, String[] fieldArray, JsonObject obj, String item) throws SQLException {
         for (String field : fieldArray)
             addFieldProperty(rs, field, obj, item);
     }

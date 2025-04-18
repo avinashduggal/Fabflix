@@ -19,6 +19,7 @@ import java.sql.ResultSet;
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
+    private static final String CUSTOMER_QUERY = "SELECT password FROM customers WHERE email = ?";
 
     private DataSource dataSource;
 
@@ -53,33 +54,25 @@ public class LoginServlet extends HttpServlet {
         String password = request.getParameter("password");
 
         JsonObject responseJsonObject = new JsonObject();
-        String customerQuery = "SELECT password FROM customers WHERE email = ?";
-        // Search this email in the customers database.
-        try (Connection conn = dataSource.getConnection(); PreparedStatement customerStmt = conn.prepareStatement(customerQuery)) {
+        try (Connection conn = dataSource.getConnection(); PreparedStatement customerStmt = conn.prepareStatement(CUSTOMER_QUERY)) {
             customerStmt.setString(1, email);
-            try (ResultSet rs = customerStmt.executeQuery()) {
-                // Email is not present in the database.
-                if (!rs.next()) {
+            try (ResultSet rsPassword = customerStmt.executeQuery()) {
+                // Invalid Email.
+                if (!rsPassword.next()) {
                     loginFail(request, response, responseJsonObject, "Invalid email: " + email);
                     return;
                 }
-                // Check that at least one of the passwords for this email matches the given password.
-                do {
-                    String fetchedPassword = rs.getString("password");
-                    // Passwords do not match. Move on to the next one.
-                    if (!fetchedPassword.equals(password))
-                        continue;
 
-                    // Matching password! Allow this user inside.
+                do {
+                    if (!rsPassword.getString("password").equals(password))
+                        continue;
                     loginSuccess(request, response, responseJsonObject, email);
                     return;
-                } while (rs.next());
+                } while (rsPassword.next());
 
-                // None of the passwords match. Invalid password.
                 loginFail(request, response, responseJsonObject, "Incorrect password!");
             }
         }
-        // If anything else fails for whatever reason.
         catch (Exception e) {
             loginFail(request, response, responseJsonObject, "Unexpected error!");
         }

@@ -15,6 +15,9 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.concurrent.Callable;
+
 import utility.UtilityFunctions;
 
 @WebServlet(name = "TopTwentyMoviesServlet", urlPatterns = "/api/movies-home")
@@ -37,6 +40,34 @@ public class TopTwentyMoviesServlet extends HttpServlet {
         }
     }
 
+    @FunctionalInterface
+    public interface RetrieveFunction {
+        void retrieve(ResultSet rs, JsonArray jsonArray) throws SQLException;
+    }
+
+    public static class Retrievals {
+        static void retrieveGenres(ResultSet rsGenre, JsonArray genres) throws SQLException {
+            genres.add(rsGenre.getString("name"));
+        }
+
+        static void retrieveStars(ResultSet rsStar, JsonArray stars) throws SQLException {
+            JsonObject star = new JsonObject();
+            UtilityFunctions.addFieldPropertiesWithArray(rsStar, STAR_FIELDS, star, "star");
+            stars.add(star);
+        }
+    }
+
+    public void addArrayField(PreparedStatement statement, String movieId, JsonObject movie, String property, RetrieveFunction func) throws SQLException {
+        statement.setString(1, movieId);
+        JsonArray array = new JsonArray();
+        try (ResultSet rs = statement.executeQuery()) {
+            while (rs.next()) {
+                func.retrieve(rs, array);
+            }
+        }
+        movie.add(property, array);
+    }
+
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json");
 
@@ -51,28 +82,8 @@ public class TopTwentyMoviesServlet extends HttpServlet {
                 String movieId = rsMovie.getString("id");
                 movie.addProperty("movie_id", movieId);
                 UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
-
-                genreStatement.setString(1, movieId);
-                JsonArray genres = new JsonArray();
-                try (ResultSet rsGenre = genreStatement.executeQuery()) {
-                    while (rsGenre.next()) {
-                        String genre = rsGenre.getString("name");
-                        genres.add(genre);
-                    }
-                }
-                movie.add("genres", genres);
-
-                starStatement.setString(1, movieId);
-                JsonArray stars = new JsonArray();
-                try (ResultSet rsStar = starStatement.executeQuery()) {
-                    while (rsStar.next()) {
-                        JsonObject star = new JsonObject();
-                        UtilityFunctions.addFieldPropertiesWithArray(rsStar, STAR_FIELDS, star, "star");
-                        stars.add(star);
-                    }
-                }
-                movie.add("stars", stars);
-
+                addArrayField(genreStatement, movieId, movie, "genres", Retrievals::retrieveGenres);
+                addArrayField(starStatement, movieId, movie, "stars", Retrievals::retrieveStars);
                 movies.add(movie);
             }
 
