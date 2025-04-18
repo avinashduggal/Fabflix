@@ -18,13 +18,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-// Declaring a WebServlet called SingleMovieServlet, which maps to url "/api/single-movie"
 @WebServlet(name = "SingleMovieServlet", urlPatterns = "/api/single-movie")
 public class SingleMovieServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
-    private static final String[] movieFields = {"title", "year", "director", "rating"};
-    private static final String MOVIE_QUERY = "SELECT " + String.join(", ", movieFields) + " FROM movies AS m JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
-    private static final String STAR_QUERY = "SELECT s.id, s.name FROM stars s JOIN stars_in_movies sim ON s.id = sim.starId WHERE sim.movieId = ?;";
+    private static final String[] MOVIE_FIELDS = {"title", "year", "director", "rating"};
+    private static final String[] STAR_FIELDS = {"id", "name"};
+    private static final String MOVIE_QUERY = "SELECT " + String.join(", ", MOVIE_FIELDS) + " FROM movies AS m JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
+    private static final String STAR_QUERY = "SELECT " + String.join(", ", STAR_FIELDS) + " FROM stars JOIN stars_in_movies sim ON id = sim.starId WHERE sim.movieId = ?;";
 
     private DataSource dataSource;
 
@@ -58,8 +58,7 @@ public class SingleMovieServlet extends HttpServlet {
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
                     JsonObject starObj = new JsonObject();
-                    UtilityFunctions.addFieldProperty(rs, "id", starObj, "star");
-                    UtilityFunctions.addFieldProperty(rs, "name", starObj, "star");
+                    UtilityFunctions.addFieldPropertiesWithArray(rs, STAR_FIELDS, starObj, "star");
                     stars.add(starObj);
                 }
             }
@@ -78,9 +77,7 @@ public class SingleMovieServlet extends HttpServlet {
             JsonObject movie = new JsonObject();
             try (ResultSet rsMovie = movieStatement.executeQuery()) {
                 if (rsMovie.next()) {
-                    for (String field : movieFields)
-                        UtilityFunctions.addFieldProperty(rsMovie, field, movie, "movie");
-
+                    UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
                     // Add the genres.
                     addFieldArray(conn, id, "genres", "genres_in_movies", "genreId", movie);
                     // Add the stars (with id and name) using a specialized method.

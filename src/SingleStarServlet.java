@@ -12,17 +12,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import utility.UtilityFunctions;
 
-// Declaring a WebServlet called SingleStarServlet, which maps to url "/api/single-star"
 @WebServlet(name = "SingleStarServlet", urlPatterns = "/api/single-star")
 public class SingleStarServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private static final String STAR_QUERY = "SELECT id, name, birthYear FROM stars WHERE id = ?";
+    public static final String[] MOVIE_FIELDS = {"id", "title"};
     private static final String MOVIE_QUERY = "SELECT m.id, m.title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
 
     private DataSource dataSource;
@@ -42,8 +41,7 @@ public class SingleStarServlet extends HttpServlet {
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
                     JsonObject movieObj = new JsonObject();
-                    UtilityFunctions.addFieldProperty(rs, "id", movieObj, "movie");
-                    UtilityFunctions.addFieldProperty(rs, "title", movieObj, "movie");
+                    UtilityFunctions.addFieldPropertiesWithArray(rs, MOVIE_FIELDS, movieObj, "movie");
                     movies.add(movieObj);
                 }
             }

@@ -31,4 +31,9 @@ public class UtilityFunctions {
         String fieldData = rs.getString(field);
         obj.addProperty(item + "_" + field, fieldData);
     }
+
+    public static void addFieldPropertiesWithArray(ResultSet rs, String[] fieldArray, JsonObject obj, String item) throws Exception {
+        for (String field : fieldArray)
+            addFieldProperty(rs, field, obj, item);
+    }
 }
