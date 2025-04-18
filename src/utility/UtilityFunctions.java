@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.ResultSet;
 
 public class UtilityFunctions {
     public static void writeResponse(JsonObject jsonObject, HttpServletResponse response, int status) throws IOException {
@@ -24,5 +25,10 @@ public class UtilityFunctions {
 
     public static void reportSuccess(JsonObject jsonObject, HttpServletResponse response) throws IOException {
         writeResponse(jsonObject, response, HttpServletResponse.SC_OK);
+    }
+
+    public static void addFieldProperty(ResultSet rs, String field, JsonObject obj, String item) throws Exception {
+        String fieldData = rs.getString(field);
+        obj.addProperty(item + "_" + field, fieldData);
     }
 }

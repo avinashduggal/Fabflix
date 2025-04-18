@@ -24,6 +24,7 @@ public class SingleMovieServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private static final String[] movieFields = {"title", "year", "director", "rating"};
     private static final String MOVIE_QUERY = "SELECT " + String.join(", ", movieFields) + " FROM movies AS m JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
+    private static final String STAR_QUERY = "SELECT s.id, s.name FROM stars s JOIN stars_in_movies sim ON s.id = sim.starId WHERE sim.movieId = ?;";
 
     private DataSource dataSource;
 
@@ -37,44 +38,35 @@ public class SingleMovieServlet extends HttpServlet {
 
     private void addFieldArray(Connection conn, String id, String mainTable, String jointTable, String jointField, JsonObject movie) throws Exception {
         String query = "SELECT name FROM " + mainTable + " AS mt JOIN " + jointTable + " AS jt ON jt." + jointField + " = mt.id WHERE jt.movieId = ?;";
+        JsonArray fields = new JsonArray();
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, id);
             try (ResultSet rs = statement.executeQuery()) {
-                JsonArray fields = new JsonArray();
                 while (rs.next()) {
                     String field = rs.getString("name");
                     fields.add(field);
                 }
-                movie.add(mainTable, fields);
             }
         }
+        movie.add(mainTable, fields);
     }
 
     private void addStarsArray(Connection conn, String id, JsonObject movie) throws Exception {
-        String starQuery = "SELECT s.id, s.name FROM stars s JOIN stars_in_movies sim ON s.id = sim.starId WHERE sim.movieId = ?;";
-        try (PreparedStatement statement = conn.prepareStatement(starQuery)) {
+        JsonArray stars = new JsonArray();
+        try (PreparedStatement statement = conn.prepareStatement(STAR_QUERY)) {
             statement.setString(1, id);
             try (ResultSet rs = statement.executeQuery()) {
-                JsonArray stars = new JsonArray();
                 while (rs.next()) {
                     JsonObject starObj = new JsonObject();
-                    addFieldProperty(rs, "id", starObj, "star");
-                    addFieldProperty(rs, "name", starObj, "star");
+                    UtilityFunctions.addFieldProperty(rs, "id", starObj, "star");
+                    UtilityFunctions.addFieldProperty(rs, "name", starObj, "star");
                     stars.add(starObj);
                 }
-                movie.add("stars", stars);
             }
         }
+        movie.add("stars", stars);
     }
 
-    private void addFieldProperty(ResultSet rs, String field, JsonObject obj, String item) throws Exception {
-        String fieldData = rs.getString(field);
-        obj.addProperty(item + "_" + field, fieldData);
-    }
-
-    /**
-     * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
-     */
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json");
 
@@ -87,7 +79,7 @@ public class SingleMovieServlet extends HttpServlet {
             try (ResultSet rsMovie = movieStatement.executeQuery()) {
                 if (rsMovie.next()) {
                     for (String field : movieFields)
-                        addFieldProperty(rsMovie, field, movie, "movie");
+                        UtilityFunctions.addFieldProperty(rsMovie, field, movie, "movie");
 
                     // Add the genres.
                     addFieldArray(conn, id, "genres", "genres_in_movies", "genreId", movie);

@@ -16,11 +16,14 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import utility.UtilityFunctions;
 
 // Declaring a WebServlet called SingleStarServlet, which maps to url "/api/single-star"
 @WebServlet(name = "SingleStarServlet", urlPatterns = "/api/single-star")
 public class SingleStarServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
+    private static final String STAR_QUERY = "SELECT id, name, birthYear FROM stars WHERE id = ?";
+    private static final String MOVIE_QUERY = "SELECT m.id, m.title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
 
     // Create a dataSource.
     private DataSource dataSource;
@@ -34,93 +37,43 @@ public class SingleStarServlet extends HttpServlet {
         }
     }
 
-    /**
-     * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse
-     * response)
-     */
+    private void addMoviesArray(Connection conn, String id, JsonObject star) throws Exception {
+        JsonArray movies = new JsonArray();
+        try (PreparedStatement statement = conn.prepareStatement(MOVIE_QUERY)) {
+            statement.setString(1, id);
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    JsonObject movieObj = new JsonObject();
+                    UtilityFunctions.addFieldProperty(rs, "id", movieObj, "movie");
+                    UtilityFunctions.addFieldProperty(rs, "title", movieObj, "movie");
+                    movies.add(movieObj);
+                }
+            }
+        }
+        star.add("movies", movies);
+    }
+
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json"); // Response mime type
 
-        // Retrieve parameter id from url request.
         String id = request.getParameter("id");
-
-        // The log message can be found in localhost log
         request.getServletContext().log("getting id: " + id);
 
-        // Output stream to STDOUT
-        PrintWriter out = response.getWriter();
-
-        // Get a connection from dataSource and let resource manager close the connection after usage.
-        try (Connection conn = dataSource.getConnection()) {
-            // Get a connection from dataSource
-
-            // Construct a query with parameter represented by "?"
-
-            // Get the star information first.
-            String starQuery = "SELECT id, name, birthYear FROM stars WHERE id = ?";
-            PreparedStatement starStatement = conn.prepareStatement(starQuery);
+        try (Connection conn = dataSource.getConnection(); PreparedStatement starStatement = conn.prepareStatement(STAR_QUERY)) {
             starStatement.setString(1, id);
-            ResultSet rsStar = starStatement.executeQuery();
-
-            // Create the star JSON object.
             JsonObject star = new JsonObject();
+            try (ResultSet rsStar = starStatement.executeQuery()) {
+                if (rsStar.next()) {
+                    UtilityFunctions.addFieldProperty(rsStar, "name", star, "star");
+                    String starBirthYear = rsStar.getString("birthYear");
+                    star.addProperty("star_birth_year", rsStar.wasNull() ? "N/A" : starBirthYear );
 
-            if (rsStar.next()) {
-                // Add the name and birth year. This only needs to be done once.
-                String starName = rsStar.getString("name");
-                star.addProperty("star_name", starName);
-
-                String starBirthYear = rsStar.getString("birthYear");
-                if (rsStar.wasNull()) {
-                    star.addProperty("star_birth_year", "N/A");
+                    addMoviesArray(conn, id, star);
                 }
-                else {
-                    star.addProperty("star_birth_year", starBirthYear);
-                }
-
-                String movieQuery = "SELECT m.id, m.title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
-                PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
-                movieStatement.setString(1, id);
-                ResultSet rsMovies = movieStatement.executeQuery();
-
-                // Generate the list of movies.
-                JsonArray movies = new JsonArray();
-                while (rsMovies.next()) {
-                    String movieID = rsMovies.getString("id");
-                    String movieTitle = rsMovies.getString("title");
-
-                    JsonObject movieObj = new JsonObject();
-                    movieObj.addProperty("movie_id", movieID);
-                    movieObj.addProperty("movie_title", movieTitle);
-                    movies.add(movieObj);
-                }
-                star.add("movies", movies);
-
-                rsMovies.close();
-                movieStatement.close();
             }
-
-            rsStar.close();
-            starStatement.close();
-
-            // Write JSON string to output
-            out.write(star.toString());
-            // Set response status to 200 (OK)
-            response.setStatus(200);
-
+            UtilityFunctions.reportSuccess(star, response);
         } catch (Exception e) {
-            // Write error message JSON object to output
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("errorMessage", e.getMessage());
-            out.write(jsonObject.toString());
-
-            // Log error to localhost log
-            request.getServletContext().log("Error:", e);
-            // Set response status to 500 (Internal Server Error)
-            response.setStatus(500);
-        } finally {
-            out.close();
+            UtilityFunctions.reportError(e, request, response);
         }
-        // Always remember to close db connection after usage. Here it's done by try-with-resources
     }
 }
