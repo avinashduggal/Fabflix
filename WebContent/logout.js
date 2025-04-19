@@ -16,4 +16,4 @@ function submitLogout(formSubmitEvent) {
     );
 }
 
-logout_button.submit(submitLogout);
+logout_button.click(submitLogout);

@@ -1,6 +1,9 @@
 body {
     background-color: #272A2F;
     color: white;
+}
+
+.other-content {
     padding: 20px;
 }
 
@@ -19,3 +22,83 @@ h1 {
     padding-bottom: 10px;
     text-align: center;
 }
+
+.navbar {
+    width:100%;
+    position: sticky;
+    align-items: center;
+    justify-content: space-between;
+    top: 0px;
+    background: #6178C6;
+    color: white;
+    padding: 5px 20px;
+    display: flex
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    margin-top: 17px;
+}
+
+.nav-links li {
+    margin-right: 20px;
+}
+
+.nav-links li:last-child {
+    margin-right: 0;
+}
+
+.nav-links li a {
+    font-weight: bold;
+    color: white;
+    font-size: 24px;
+}
+
+.nav-links li a:hover {
+    color: #003366;
+}
+
+.search-boxes {
+    text-align: right;
+}
+
+#current {
+    font-weight: bold;
+    font-size: 24px;
+    color: #F9D618;
+}
+
+#title-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border: 2px solid #fff;
+    border-radius: 5px;
+}
+
+#year-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+    width: 75px;
+}
+
+#director-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border: 2px solid #fff;
+    border-radius: 5px;
+}
+
+#star-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+}
+
+.btn {
+    background-color: #F9D618;
+}
+

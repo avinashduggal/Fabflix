@@ -18,12 +18,23 @@
 </head>
 <body>
 
-<form id="logout_button" action="#" method="get">
-  <input type="submit" value="Logout">
-</form>
+<nav class="navbar">
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="top20.html">Top 20</a></li>
+    <li><span id="current">Single Movie</span></li>
+    <li><a href="#" id="logout_button">Logout</a></li>
+  </ul>
+  <form class="search-boxes">
+    <input type="text" name="title" id="title-search" placeholder="Title">
+    <input type="number" name="year" id="year-search" placeholder="Year">
+    <input type="text" name="director" id="director-search" placeholder="Director">
+    <input type="text" name="star" id="star-search" placeholder="Star">
+    <button type="submit" class="btn btn-sm">Search</button>
+  </form>
+</nav>
 
-<p><a href="index.html" class="btn btn-secondary">Back to Movie List</a></p>
-
+<div class="other-content">
 <h1 id="title">Title</h1>
 
 <h2>Year: <span id="year"></span></h2>
@@ -50,6 +61,7 @@
 
   <tbody id=star_table_body></tbody>
 </table>
+</div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
