@@ -49,7 +49,7 @@ function displayTopTwenty(resultData) {
 jQuery.ajax({
     dataType: "json", // Setting return data type
     method: "GET", // Setting request method
-    url: "api/movies-home",
+    url: "api/movies-top20",
     success: (resultData) => displayTopTwenty(resultData),
     error: (error) => console.log("Error fetching movie list data", error)
 });

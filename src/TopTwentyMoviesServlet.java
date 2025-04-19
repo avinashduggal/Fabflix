@@ -16,11 +16,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.concurrent.Callable;
 
 import utility.UtilityFunctions;
 
-@WebServlet(name = "TopTwentyMoviesServlet", urlPatterns = "/api/movies-home")
+@WebServlet(name = "TopTwentyMoviesServlet", urlPatterns = "/api/movies-top20")
 public class TopTwentyMoviesServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private static final String[] MOVIE_FIELDS = {"title", "year", "director", "rating"};
