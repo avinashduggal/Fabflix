@@ -12,20 +12,14 @@ import java.io.IOException;
 
 @WebServlet(name = "SearchServlet", urlPatterns = "/api/search")
 public class SearchServlet extends HttpServlet {
+    private static final long serialVersionUID = 2L;
+    private static final String[] FIELDS = {"title", "year", "director", "star"};
+
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.setContentType("application/json");
-
-        String title = request.getParameter("title");
-        String year = request.getParameter("year");
-        String director = request.getParameter("director");
-        String star = request.getParameter("star");
-
         HttpSession session = request.getSession();
-        session.setAttribute("title", title);
-        session.setAttribute("year", year);
-        session.setAttribute("director", director);
-        session.setAttribute("star", star);
-
+        for (String field : FIELDS)
+            session.setAttribute(field, request.getParameter(field));
+        session.setAttribute("list-type", "search");
         response.setStatus(HttpServletResponse.SC_OK);
     }
 }
