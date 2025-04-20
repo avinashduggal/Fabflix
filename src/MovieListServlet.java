@@ -28,11 +28,9 @@ public class MovieListServlet extends HttpServlet {
     private static final String MOVIE_QUERY_1 = "SELECT m.id, " + String.join(", ", MOVIE_FIELDS) + " FROM movies AS m JOIN ratings AS r ON r.movieId = m.id ";
     private static final String MOVIE_QUERY_2 = " ORDER BY rating DESC LIMIT 20;";
     private static final String[] GENRE_FIELDS = {"name"};
-    private static final String GENRE_QUERY = "SELECT " + String.join(", ", GENRE_FIELDS) + " FROM genres AS g JOIN genres_in_movies AS gim ON gim.genreId = g.id WHERE gim.movieId = ? LIMIT 3;";
+    private static final String GENRE_QUERY = "SELECT " + String.join(", ", GENRE_FIELDS) + " FROM genres AS g JOIN genres_in_movies AS gim ON gim.genreId = g.id WHERE gim.movieId = ? ORDER BY name ASC LIMIT 3;";
     private static final String[] STAR_FIELDS = {"id", "name"};
-    private static final String STAR_QUERY = "SELECT " + String.join(", ", STAR_FIELDS) + "  FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = id WHERE sim.movieId = ? LIMIT 3;";
-
-    private static final String[] SEARCH_FIELDS = {"title", "year", "director", "star"};
+    private static final String STAR_QUERY = "SELECT " + String.join(", ", STAR_FIELDS) + " FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id JOIN stars_in_movies AS sim2 ON sim2.starId = s.id WHERE sim.movieId = ? GROUP BY s.id ORDER BY COUNT(sim2.movieId) DESC, s.name ASC LIMIT 3;";
 
     private DataSource dataSource;
 
@@ -72,49 +70,67 @@ public class MovieListServlet extends HttpServlet {
         movie.add(property, array);
     }
 
+    public String searchArgument(HttpSession session) {
+        String whereArgument = "";
+        ArrayList<String> fields = new ArrayList<>();
+        String star = session.getAttribute("star").toString();
+        if (!star.isEmpty()) {
+            whereArgument += "JOIN stars_in_movies AS sim ON sim.movieId = m.id JOIN stars AS s ON sim.starId = s.id ";
+            fields.add("s.name LIKE '%" + star + "%'");
+        }
+        String title = session.getAttribute("title").toString();
+        if (!title.isEmpty())
+            fields.add("title LIKE '%" + title + "%'");
+        String year = session.getAttribute("year").toString();
+        if (!year.isEmpty())
+            fields.add("year = " + year);
+        String director = session.getAttribute("director").toString();
+        if (!director.isEmpty())
+            fields.add("director LIKE '%" + director + "%'");
+        if (!fields.isEmpty())
+            whereArgument += "WHERE " + String.join(" AND ", fields);
+        return whereArgument;
+    }
+
+    public String browseArgument(HttpSession session) {
+        String whereArgument = "";
+        String genre = session.getAttribute("genre").toString();
+        if (!genre.isEmpty()) {
+            whereArgument = "JOIN genres_in_movies AS gim ON gim.movieId = m.id WHERE gim.genreId = " + genre;
+        } else {
+            String titleCharacter = session.getAttribute("title-character").toString();
+            whereArgument = "WHERE title LIKE '" + titleCharacter + "%'";
+        }
+        return whereArgument;
+    }
+
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        System.out.println("Was this called?");
         response.setContentType("application/json");
 
         String whereArgument = "";
         HttpSession session = request.getSession();
-        if (session.getAttribute("list-type").equals("search")) {
-            ArrayList<String> fields = new ArrayList<>();
-            String star = session.getAttribute("star").toString();
-            if (!star.isEmpty()) {
-                whereArgument += "JOIN stars_in_movies AS sim ON sim.movieId = m.id JOIN stars AS s ON sim.starId = s.id ";
-                fields.add("s.name LIKE '%" + star + "%'");
-            }
-            String title = session.getAttribute("title").toString();
-            if (!title.isEmpty())
-                fields.add("title LIKE '%" + title + "%'");
-            String year = session.getAttribute("year").toString();
-            if (!year.isEmpty())
-                fields.add("year = " + year);
-            String director = session.getAttribute("director").toString();
-            if (!director.isEmpty())
-                fields.add("director LIKE '%" + director + "%'");
-            if (!fields.isEmpty())
-                whereArgument += "WHERE " + String.join(" AND ", fields);
-        }
+
+        String listType = session.getAttribute("list-type").toString();
+        if (listType.equals("search"))
+            whereArgument = searchArgument(session);
+        else if (listType.equals("browse"))
+            whereArgument = browseArgument(session);
+
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement movieStatement = conn.prepareStatement(MOVIE_QUERY_1 + whereArgument + MOVIE_QUERY_2)) {
-            System.out.println(movieStatement);
+             PreparedStatement movieStatement = conn.prepareStatement(MOVIE_QUERY_1 + whereArgument + MOVIE_QUERY_2);
+             ResultSet rsMovie = movieStatement.executeQuery();
+             PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
+             PreparedStatement starStatement = conn.prepareStatement(STAR_QUERY)) {
             JsonArray movies = new JsonArray();
-            try (ResultSet rsMovie = movieStatement.executeQuery();
-                 PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
-                 PreparedStatement starStatement = conn.prepareStatement(STAR_QUERY)) {
-                while (rsMovie.next()) {
-                    JsonObject movie = new JsonObject();
-                    String movieId = rsMovie.getString("id");
-                    movie.addProperty("movie_id", movieId);
-                    UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
-                    addArrayField(genreStatement, movieId, movie, "genres", Retrievals::retrieveGenres);
-                    addArrayField(starStatement, movieId, movie, "stars", Retrievals::retrieveStars);
-                    movies.add(movie);
-                }
+            while (rsMovie.next()) {
+                JsonObject movie = new JsonObject();
+                String movieId = rsMovie.getString("id");
+                movie.addProperty("movie_id", movieId);
+                UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
+                addArrayField(genreStatement, movieId, movie, "genres", Retrievals::retrieveGenres);
+                addArrayField(starStatement, movieId, movie, "stars", Retrievals::retrieveStars);
+                movies.add(movie);
             }
-            System.out.println(movies);
             UtilityFunctions.reportSuccess(movies, response);
         } catch (Exception e) {
             UtilityFunctions.reportError(e, request, response);
