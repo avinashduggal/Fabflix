@@ -16,9 +16,15 @@ body {
 }
 
 a {
-    color: #43ABC9;
+    color: #F9D618;
 }
+
 h1 {
+    padding-bottom: 10px;
+    text-align: center;
+}
+
+.browse_header {
     padding-bottom: 10px;
     text-align: center;
 }
@@ -102,3 +108,13 @@ h1 {
     background-color: #F9D618;
 }
 
+.genre_table {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.genre_table_cell {
+    padding: 15px;
+    font-size: 20px;
+}
