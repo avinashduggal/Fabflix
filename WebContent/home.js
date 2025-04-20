@@ -32,6 +32,21 @@ function browseByGenre(index) {
     );
 }
 
+function displayTitleChars() {
+    let titleCharList = jQuery("#title_char_list")
+    let letters = "";
+    for (let i = 0; i < 26; i++)
+        letters += "<a href='#' class='title_select'>" + String.fromCharCode(65 + i) + "</a> ";
+    letters += "<br>"
+    titleCharList.append(letters);
+    let symbols = "";
+    for (let i= 0; i <= 9; ++i)
+        symbols += "<a href='#' class='title_select'>" + String.fromCharCode(48 + i) + "</a> ";
+    symbols += "<a href='#' class='title_select'>*</a>";
+    symbols += "<br>"
+    titleCharList.append(symbols);
+}
+
 jQuery.ajax({
     dataType: "json",
     method: "GET",
@@ -39,8 +54,9 @@ jQuery.ajax({
     success: (genreList) => displayGenres(genreList),
 });
 
+displayTitleChars();
+
 setTimeout(function() {
-    console.log($(".genre_select").length);
     $(".genre_select").each(function (index) {
         $(this).click(function (event) {
             event.preventDefault();

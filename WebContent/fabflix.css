@@ -118,3 +118,9 @@ h1 {
     padding: 15px;
     font-size: 20px;
 }
+
+#title_char_list {
+    font-size: 30px;
+    text-align: center;
+    font-weight: bold;
+}

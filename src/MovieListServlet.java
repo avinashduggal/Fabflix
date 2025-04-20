@@ -93,13 +93,17 @@ public class MovieListServlet extends HttpServlet {
     }
 
     public String browseArgument(HttpSession session) {
-        String whereArgument = "";
+        String whereArgument;
         String genre = session.getAttribute("genre").toString();
         if (!genre.isEmpty()) {
             whereArgument = "JOIN genres_in_movies AS gim ON gim.movieId = m.id WHERE gim.genreId = " + genre;
         } else {
             String titleCharacter = session.getAttribute("title-character").toString();
-            whereArgument = "WHERE title LIKE '" + titleCharacter + "%'";
+            if (titleCharacter.equals("*"))
+                // LIKE does not scale for non-alphanumeric characters. A regex is required.
+                whereArgument = "WHERE title REGEXP '^[^a-zA-Z0-9]'";
+            else
+                whereArgument = "WHERE title LIKE '" + titleCharacter + "%'";
         }
         return whereArgument;
     }
