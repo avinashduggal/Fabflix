@@ -32,6 +32,23 @@ function browseByGenre(index) {
     );
 }
 
+function browseByTitle(index) {
+    let char;
+    if (index < 26)
+        char = String.fromCharCode(65 + index);
+    else if (index < 36)
+        char = String.fromCharCode(48 + index - 26);
+    else
+        char = "*";
+    $.ajax(
+        "api/browse", {
+            method: "POST",
+            data: {type : 'title', titleCharacter: char},
+            success: browseRedirect
+        }
+    );
+}
+
 function displayTitleChars() {
     let titleCharList = jQuery("#title_char_list")
     let letters = "";
@@ -63,4 +80,13 @@ setTimeout(function() {
             browseByGenre(index);
         });
     });
-}, 250); // The timeout is to give the webpage some time to actually generate the elements.
+}, 100); // The timeout is to give the webpage some time to actually generate the elements.
+
+setTimeout(function() {
+    $(".title_select").each(function (index) {
+        $(this).click(function (event) {
+            event.preventDefault();
+            browseByTitle(index);
+        });
+    });
+}, 100); // The timeout is to give the webpage some time to actually generate the elements.
