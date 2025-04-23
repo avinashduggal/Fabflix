@@ -1,5 +1,3 @@
-// Code adopted from the Java Servlet CS 122B example.
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -20,9 +18,17 @@ import utility.UtilityFunctions;
 @WebServlet(name = "SingleStarServlet", urlPatterns = "/api/single-star")
 public class SingleStarServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
-    private static final String STAR_QUERY = "SELECT id, name, birthYear FROM stars WHERE id = ?";
-    public static final String[] MOVIE_FIELDS = {"id", "title"};
-    private static final String MOVIE_QUERY = "SELECT m.id, m.title FROM movies AS m JOIN stars_in_movies AS sim ON m.id = sim.movieId WHERE sim.starId = ?;";
+    private static final String STAR_QUERY =
+            "SELECT id, name, birthYear " +
+            "FROM stars " +
+            "WHERE id = ?";
+    public static final String[] MOVIE_FIELDS = {"id", "title", "year"};
+    private static final String MOVIE_QUERY =
+            "SELECT m.id, m.title, m.year " +
+            "FROM movies AS m " +
+            "JOIN stars_in_movies AS sim ON m.id = sim.movieId " +
+            "WHERE sim.starId = ? " +
+            "ORDER BY m.year DESC, m.title ASC";
 
     private DataSource dataSource;
 

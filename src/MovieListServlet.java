@@ -1,5 +1,3 @@
-// Code adopted from the Java Servlet CS 122B example.
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -25,12 +23,31 @@ import utility.UtilityFunctions;
 public class MovieListServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private static final String[] MOVIE_FIELDS = {"title", "year", "director", "rating"};
-    private static final String MOVIE_QUERY_1 = "SELECT m.id, " + String.join(", ", MOVIE_FIELDS) + " FROM movies AS m JOIN ratings AS r ON r.movieId = m.id ";
-    private static final String MOVIE_QUERY_2 = " ORDER BY rating DESC LIMIT 20;";
-    private static final String[] GENRE_FIELDS = {"name"};
-    private static final String GENRE_QUERY = "SELECT " + String.join(", ", GENRE_FIELDS) + " FROM genres AS g JOIN genres_in_movies AS gim ON gim.genreId = g.id WHERE gim.movieId = ? ORDER BY name ASC LIMIT 3;";
+    private static final String MOVIE_QUERY_1 =
+            "SELECT m.id, " + String.join(", ", MOVIE_FIELDS) + " " +
+            "FROM movies AS m " +
+            "JOIN ratings AS r ON r.movieId = m.id ";
+    private static final String[] GENRE_FIELDS = {"id", "name"};
+    private static final String GENRE_QUERY =
+            "SELECT g.id, g.name " + String.join(", ", GENRE_FIELDS) + " " +
+            "FROM genres AS g " +
+            "JOIN genres_in_movies AS gim ON gim.genreId = g.id " +
+            "WHERE gim.movieId = ? " +
+            "ORDER BY name ASC LIMIT 3;";
     private static final String[] STAR_FIELDS = {"id", "name"};
-    private static final String STAR_QUERY = "SELECT " + String.join(", ", STAR_FIELDS) + " FROM stars AS s JOIN stars_in_movies AS sim ON sim.starId = s.id JOIN stars_in_movies AS sim2 ON sim2.starId = s.id WHERE sim.movieId = ? GROUP BY s.id ORDER BY COUNT(sim2.movieId) DESC, s.name ASC LIMIT 3;";
+    private static final String STAR_QUERY =
+            "SELECT " + String.join(", ", STAR_FIELDS) + " " +
+            "FROM stars AS s " +
+            "JOIN stars_in_movies AS sim ON sim.starId = s.id " +
+            "JOIN stars_in_movies AS sim2 ON sim2.starId = s.id " +
+            "WHERE sim.movieId = ? " +
+            "GROUP BY s.id " +
+            "ORDER BY COUNT(sim2.movieId) DESC, s.name ASC LIMIT 3;";
+
+    private static final String COUNT_QUERY_1 =
+            "SELECT COUNT(*) as total " +
+            "FROM movies AS m " +
+            "JOIN ratings AS r ON r.movieId = m.id ";
 
     private DataSource dataSource;
 
@@ -49,7 +66,10 @@ public class MovieListServlet extends HttpServlet {
 
     public static class Retrievals {
         static void retrieveGenres(ResultSet rsGenre, JsonArray genres) throws SQLException {
-            genres.add(rsGenre.getString("name"));
+            JsonObject genre = new JsonObject();
+            genre.addProperty("genre_id",   rsGenre.getString("id"));
+            genre.addProperty("genre_name", rsGenre.getString("name"));
+            genres.add(genre);
         }
 
         static void retrieveStars(ResultSet rsStar, JsonArray stars) throws SQLException {
@@ -75,7 +95,9 @@ public class MovieListServlet extends HttpServlet {
         ArrayList<String> fields = new ArrayList<>();
         String star = session.getAttribute("star").toString();
         if (!star.isEmpty()) {
-            whereArgument += "JOIN stars_in_movies AS sim ON sim.movieId = m.id JOIN stars AS s ON sim.starId = s.id ";
+            whereArgument +=
+                    "JOIN stars_in_movies AS sim ON sim.movieId = m.id " +
+                    "JOIN stars AS s ON sim.starId = s.id ";
             fields.add("s.name LIKE '%" + star + "%'");
         }
         String title = session.getAttribute("title").toString();
@@ -96,11 +118,12 @@ public class MovieListServlet extends HttpServlet {
         String whereArgument;
         String genre = session.getAttribute("genre").toString();
         if (!genre.isEmpty()) {
-            whereArgument = "JOIN genres_in_movies AS gim ON gim.movieId = m.id WHERE gim.genreId = " + genre;
+            whereArgument =
+                    "JOIN genres_in_movies AS gim ON gim.movieId = m.id " +
+                    "WHERE gim.genreId = " + genre;
         } else {
             String titleCharacter = session.getAttribute("title-character").toString();
             if (titleCharacter.equals("*"))
-                // LIKE does not scale for non-alphanumeric characters. A regex is required.
                 whereArgument = "WHERE title REGEXP '^[^a-zA-Z0-9]'";
             else
                 whereArgument = "WHERE title LIKE '" + titleCharacter + "%'";
@@ -109,33 +132,88 @@ public class MovieListServlet extends HttpServlet {
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.setContentType("application/json");
-
         String whereArgument = "";
         HttpSession session = request.getSession();
 
-        String listType = session.getAttribute("list-type").toString();
+        int pageSize = Integer.parseInt(request.getParameter("pageSize")
+                != null ? request.getParameter("pageSize") : "10");
+        int page = Integer.parseInt(request.getParameter("page")
+                != null ? request.getParameter("page") : "1");
+        int offset = (page - 1) * pageSize;
+
+        String primary = request.getParameter("primary") != null ?
+                request.getParameter("primary") : "rating";
+        String secondary = request.getParameter("secondary") != null ?
+                request.getParameter("secondary") : "title";
+        String primaryOrd = request.getParameter("primaryOrd") != null ?
+                request.getParameter("primaryOrd") : "DESC";
+        String secondaryOrd = request.getParameter("secondaryOrd")!= null ?
+                request.getParameter("secondaryOrd"): "ASC";
+
+        if (!primary.matches("title|rating")) primary = "rating";
+        if (!secondary.matches("title|rating")) secondary = primary.equals("title") ? "rating" : "title";
+
+        primaryOrd = primaryOrd.equalsIgnoreCase("ASC") ? "ASC" : "DESC";
+        secondaryOrd = secondaryOrd.equalsIgnoreCase("ASC") ? "ASC" : "DESC";
+
+        String orderByClause = " ORDER BY " + primary + " " + primaryOrd + ", " + secondary + " " + secondaryOrd;
+        String limitClause = " LIMIT " + pageSize + " OFFSET " + offset;
+
+        String genreParam = request.getParameter("genre");
+        if (genreParam != null && !genreParam.isEmpty()) {
+            session.setAttribute("genre", genreParam);
+            session.setAttribute("list-type", "browse");
+            session.setAttribute("title-character", "");
+            session.setAttribute("currentPage", page);
+            session.setAttribute("pageSize", pageSize);
+            session.setAttribute("primaryField", primary);
+            session.setAttribute("secondaryField", secondary);
+            session.setAttribute("primaryOrd", primaryOrd);
+            session.setAttribute("secondaryOrd", secondaryOrd);
+        }
+
+        String listType = session.getAttribute("list-type") != null ?
+                session.getAttribute("list-type").toString() : "";
         if (listType.equals("search"))
             whereArgument = searchArgument(session);
         else if (listType.equals("browse"))
             whereArgument = browseArgument(session);
 
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement movieStatement = conn.prepareStatement(MOVIE_QUERY_1 + whereArgument + MOVIE_QUERY_2);
-             ResultSet rsMovie = movieStatement.executeQuery();
-             PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
-             PreparedStatement starStatement = conn.prepareStatement(STAR_QUERY)) {
-            JsonArray movies = new JsonArray();
-            while (rsMovie.next()) {
-                JsonObject movie = new JsonObject();
-                String movieId = rsMovie.getString("id");
-                movie.addProperty("movie_id", movieId);
-                UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
-                addArrayField(genreStatement, movieId, movie, "genres", Retrievals::retrieveGenres);
-                addArrayField(starStatement, movieId, movie, "stars", Retrievals::retrieveStars);
-                movies.add(movie);
+        try (Connection conn = dataSource.getConnection()) {
+            int totalMovies = 0;
+            try (PreparedStatement countStatement = conn.prepareStatement(COUNT_QUERY_1 + whereArgument)) {
+                ResultSet rsCount = countStatement.executeQuery();
+                if (rsCount.next()) {
+                    totalMovies = rsCount.getInt("total");
+                }
             }
-            UtilityFunctions.reportSuccess(movies, response);
+
+            try (PreparedStatement movieStatement =
+                         conn.prepareStatement(MOVIE_QUERY_1 + whereArgument + orderByClause + limitClause);
+                 ResultSet rsMovie = movieStatement.executeQuery();
+                 PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
+                 PreparedStatement starStatement = conn.prepareStatement(STAR_QUERY)) {
+
+                JsonArray movies = new JsonArray();
+                while (rsMovie.next()) {
+                    JsonObject movie = new JsonObject();
+                    String movieId = rsMovie.getString("id");
+                    movie.addProperty("movie_id", movieId);
+                    UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
+                    addArrayField(genreStatement, movieId, movie, "genres", Retrievals::retrieveGenres);
+                    addArrayField(starStatement, movieId, movie, "stars", Retrievals::retrieveStars);
+                    movies.add(movie);
+                }
+
+                JsonObject result = new JsonObject();
+                result.add("movies", movies);
+                result.addProperty("totalMovies", totalMovies);
+                result.addProperty("pageSize", pageSize);
+                result.addProperty("currentPage", page);
+                result.addProperty("totalPages", (int) Math.ceil((double) totalMovies / pageSize));
+
+                UtilityFunctions.reportSuccess(result, response);
+            }
         } catch (Exception e) {
             UtilityFunctions.reportError(e, request, response);
         }

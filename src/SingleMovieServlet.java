@@ -1,5 +1,3 @@
-// Code adopted from the Java Servlet CS 122B example.
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -22,9 +20,11 @@ import java.sql.ResultSet;
 public class SingleMovieServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private static final String[] MOVIE_FIELDS = {"title", "year", "director", "rating"};
-    private static final String[] STAR_FIELDS = {"id", "name"};
-    private static final String MOVIE_QUERY = "SELECT " + String.join(", ", MOVIE_FIELDS) + " FROM movies AS m JOIN ratings AS r ON r.movieId = m.id WHERE m.id = ?;";
-    private static final String STAR_QUERY = "SELECT " + String.join(", ", STAR_FIELDS) + " FROM stars JOIN stars_in_movies sim ON id = sim.starId WHERE sim.movieId = ?;";
+    private static final String MOVIE_QUERY =
+            "SELECT " + String.join(", ", MOVIE_FIELDS) + " " +
+            "FROM movies AS m " +
+            "JOIN ratings AS r ON r.movieId = m.id " +
+            "WHERE m.id = ?;";
 
     private DataSource dataSource;
 
@@ -36,29 +36,48 @@ public class SingleMovieServlet extends HttpServlet {
         }
     }
 
-    private void addFieldArray(Connection conn, String id, String mainTable, String jointTable, String jointField, JsonObject movie) throws Exception {
-        String query = "SELECT name FROM " + mainTable + " AS mt JOIN " + jointTable + " AS jt ON jt." + jointField + " = mt.id WHERE jt.movieId = ?;";
-        JsonArray fields = new JsonArray();
+    private void addGenresArray(Connection conn, String id, JsonObject movie) throws Exception {
+        String query =
+                "SELECT g.id, g.name " +
+                "FROM genres AS g " +
+                "JOIN genres_in_movies AS gm ON gm.genreId = g.id " +
+                "WHERE gm.movieId = ? " +
+                "ORDER BY g.name ASC;";
+
+        JsonArray genres = new JsonArray();
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, id);
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
-                    String field = rs.getString("name");
-                    fields.add(field);
+                    JsonObject genreObj = new JsonObject();
+                    genreObj.addProperty("id", rs.getString("id"));
+                    genreObj.addProperty("name", rs.getString("name"));
+                    genres.add(genreObj);
                 }
             }
         }
-        movie.add(mainTable, fields);
+        movie.add("genres", genres);
     }
 
     private void addStarsArray(Connection conn, String id, JsonObject movie) throws Exception {
+        String query =
+                "SELECT s.id, s.name, COUNT(sim2.movieId) as movieCount " +
+                "FROM stars AS s " +
+                "JOIN stars_in_movies AS sim ON s.id = sim.starId " +
+                "JOIN stars_in_movies AS sim2 ON s.id = sim2.starId " +
+                "WHERE sim.movieId = ? " +
+                "GROUP BY s.id, s.name " +
+                "ORDER BY movieCount DESC, s.name ASC;";
+
         JsonArray stars = new JsonArray();
-        try (PreparedStatement statement = conn.prepareStatement(STAR_QUERY)) {
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, id);
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
                     JsonObject starObj = new JsonObject();
-                    UtilityFunctions.addFieldPropertiesWithArray(rs, STAR_FIELDS, starObj, "star");
+                    starObj.addProperty("star_id", rs.getString("id"));
+                    starObj.addProperty("star_name", rs.getString("name"));
+                    starObj.addProperty("movie_count", rs.getInt("movieCount"));
                     stars.add(starObj);
                 }
             }
@@ -77,10 +96,12 @@ public class SingleMovieServlet extends HttpServlet {
             JsonObject movie = new JsonObject();
             try (ResultSet rsMovie = movieStatement.executeQuery()) {
                 if (rsMovie.next()) {
-                    UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
-                    // Add the genres.
-                    addFieldArray(conn, id, "genres", "genres_in_movies", "genreId", movie);
-                    // Add the stars (with id and name) using a specialized method.
+                    movie.addProperty("movie_title", rsMovie.getString("title"));
+                    movie.addProperty("movie_year", rsMovie.getInt("year"));
+                    movie.addProperty("movie_director", rsMovie.getString("director"));
+                    movie.addProperty("movie_rating", rsMovie.getFloat("rating"));
+
+                    addGenresArray(conn, id, movie);
                     addStarsArray(conn, id, movie);
                 }
             }

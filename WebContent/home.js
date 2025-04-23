@@ -1,3 +1,12 @@
+function clearSessionThenNavigate(callback) {
+    $.ajax({
+        url: "api/clear-session-state",
+        method: "POST",
+        success: () => callback(),
+        error:   () => callback()
+    });
+}
+
 function displayGenres(genreList) {
     let genreBody = jQuery("#genre_body");
     let itemsPer = 5;
@@ -23,30 +32,30 @@ function browseRedirect() {
 }
 
 function browseByGenre(index) {
-    $.ajax(
-        "api/browse", {
+    clearSessionThenNavigate(() => {
+        $.ajax("api/browse", {
             method: "POST",
-            data: {type : 'genre', genreIndex: index + 1},
+            data: { type: 'genre', genreIndex: index + 1 },
             success: browseRedirect
-        }
-    );
+        });
+    });
 }
 
 function browseByTitle(index) {
-    let char;
-    if (index < 26)
-        char = String.fromCharCode(65 + index);
-    else if (index < 36)
-        char = String.fromCharCode(48 + index - 26);
-    else
-        char = "*";
-    $.ajax(
-        "api/browse", {
+    clearSessionThenNavigate(() => {
+        let char;
+        if (index < 26)
+            char = String.fromCharCode(65 + index);
+        else if (index < 36)
+            char = String.fromCharCode(48 + index - 26);
+        else
+            char = "*";
+        $.ajax("api/browse", {
             method: "POST",
-            data: {type : 'title', titleCharacter: char},
+            data: { type: 'title', titleCharacter: char },
             success: browseRedirect
-        }
-    );
+        });
+    });
 }
 
 function displayTitleChars() {

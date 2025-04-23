@@ -14,3 +14,7 @@ kuanga5 (Aaron Kuang)
 - Changed Genre and Star ordering of the Movie List page -- Task 3
 
 avinashd (Avinash Duggal)
+- Implemented Movie list extended page -- Task 3
+- Implemented Single Movie extended page -- Task 3
+- Implemented Single Star extended page -- Task 3
+- Implemented required jump functionalities and keeping session states -- Task 3

@@ -1,5 +1,3 @@
-<!-- File adopted from CS122B API example. -->
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,6 +11,25 @@
           integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
 
     <link rel="stylesheet" href="fabflix.css">
+
+    <style>
+        .sort-btn {
+            cursor: pointer;
+            user-select: none;
+        }
+        .sort-btn:hover {
+            text-decoration: underline;
+        }
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+        .pagination-controls button, .pagination-controls select {
+            margin: 0 10px;
+        }
+    </style>
 
     <title>Movie List Results</title>
 </head>
@@ -36,22 +53,67 @@
 
 <div class="other-content">
     <h1>List of Movie Results</h1>
+
+    <!-- Sorting and pagination controls -->
+    <div class="controls-container">
+        <div class="sorting-controls">
+            <label>
+                Primary sort:
+                <select id="primary-field">
+                    <option value="title">Title</option>
+                    <option value="rating">Rating</option>
+                </select>
+            </label>
+            <button id="primary-order" class="sort-btn">▲</button>
+
+            <label>
+                Secondary sort:
+                <select id="secondary-field">
+                    <option value="rating">Rating</option>
+                    <option value="title">Title</option>
+                </select>
+            </label>
+            <button id="secondary-order" class="sort-btn">▲</button>
+        </div>
+
+        <div class="pagination-controls">
+            <button id="prev-page" class="btn btn-primary">Previous</button>
+            <span id="current-page-info">Page 1</span>
+            <button id="next-page" class="btn btn-primary">Next</button>
+
+            <label for="page-size-select">Items per page:</label>
+            <select id="page-size-select" class="form-control" style="width: auto">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+    </div>
+
     <table id=movie_table class="table table-striped border">
         <!-- Create a table header -->
         <thead>
         <tr class="aesthetic-table-header">
             <!-- Titles of each column-->
-            <th>Title</th>
+            <th id="header-title">Title</th>
             <th>Year</th>
             <th>Director</th>
             <th>Genres</th>
             <th>Stars</th>
-            <th>Rating</th>
+            <th id="header-rating">Rating</th>
         </tr>
         </thead>
 
         <tbody id=movie_table_body></tbody>
     </table>
+
+    <!-- Duplicate pagination controls at the bottom for convenience -->
+    <div class="pagination-controls">
+        <button id="prev-page-bottom" class="btn btn-primary">Previous</button>
+        <span id="current-page-info-bottom">Page 1</span>
+        <button id="next-page-bottom" class="btn btn-primary">Next</button>
+    </div>
 </div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
