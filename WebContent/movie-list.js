@@ -71,7 +71,6 @@ function setupGenreClicks() {
         .on("click", "a[data-genre]", function(e) {
             e.preventDefault();
             const genreId = $(this).data("genre");
-            currentPage = 1;
             $.ajax("api/browse", {
                 method: "POST",
                 data: { type: 'genre', genreIndex: genreId },
@@ -126,7 +125,7 @@ function displayMovies(resultData) {
         for (let j = 0; j < genres.length; j++) {
             if (j > 0) rowHTML += ', ';
             const g = genres[j];
-            rowHTML += `<a href="#"` + ` data-genre="${g.genre_id}">` + `${g.genre_name}</a>`;
+            rowHTML += '<a href="#"' + ' data-genre="' + g.genre_id + '">' + g.genre_name + '</a>';
         }
         rowHTML += "</th>";
 

@@ -27,8 +27,7 @@ function singleMovie(resultData) {
     let genreTableBodyElement = jQuery("#genre_table_body");
     if (resultData.genres) {
         resultData.genres.forEach(function(genre) {
-            let rowHTML = "<tr><td><a href='movie-list.html?genre=" +
-                genre.id + "'>" + genre.name + "</a></td></tr>";
+            let rowHTML = '<tr><td><a href="#"' + ' data-genre="' + genre.id + '">' + genre.name + '</a></td></tr>';
             genreTableBodyElement.append(rowHTML);
         });
     }
@@ -41,6 +40,18 @@ function singleMovie(resultData) {
             starTableBodyElement.append(rowHTML);
         });
     }
+
+    $("#genre_table_body")
+        .off("click", "a[data-genre]")
+        .on("click", "a[data-genre]", function(e) {
+            e.preventDefault();
+            const genreId = $(this).data("genre");
+            $.ajax("api/browse", {
+                method: "POST",
+                data: { type: 'genre', genreIndex: genreId },
+                success: () => {window.location.replace("movie-list.html")}
+            });
+        });
 }
 
 $("#back-to-list").click(function() {
