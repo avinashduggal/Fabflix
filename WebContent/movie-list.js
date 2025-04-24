@@ -2,7 +2,6 @@ let currentPage = 1;
 let pageSize = 10;
 let sortBy = "rating";
 let sortOrder = "DESC";
-let currentGenre = null;
 let primaryField   = "rating";
 let secondaryField = "title";
 let primaryOrder   = "DESC";
@@ -72,7 +71,12 @@ function setupGenreClicks() {
         .on("click", "a[data-genre]", function(e) {
             e.preventDefault();
             const genreId = $(this).data("genre");
-            clearSessionThenFetch(genreId);
+            currentPage = 1;
+            $.ajax("api/browse", {
+                method: "POST",
+                data: { type: 'genre', genreIndex: genreId },
+                success: () => fetchMovieData()
+            });
         });
 }
 
@@ -81,23 +85,11 @@ function clearSessionThenFetch(newGenre) {
         url: "api/clear-session-state",
         method: "POST",
         success: () => {
-            currentGenre = newGenre;
             currentPage  = 1;
-            primaryField  = "rating";
-            secondaryField= "title";
-            primaryOrder  = "DESC";
-            secondaryOrder= "ASC";
-            pageSize      = 10;
             fetchMovieData();
         },
         error: () => {
-            currentGenre = newGenre;
             currentPage  = 1;
-            primaryField  = "rating";
-            secondaryField= "title";
-            primaryOrder  = "DESC";
-            secondaryOrder= "ASC";
-            pageSize      = 10;
             fetchMovieData();
         }
     });
@@ -155,9 +147,8 @@ function displayMovies(resultData) {
 
 function fetchMovieData() {
     jQuery.ajax({
-        dataType: "json",
-        method: "GET",
-        url: "api/movie-list",
+        method: "POST",
+        url: "api/set-session-state",
         data: {
             page:        currentPage,
             pageSize:    pageSize,
@@ -165,10 +156,18 @@ function fetchMovieData() {
             secondary:   secondaryField,
             primaryOrd:  primaryOrder,
             secondaryOrd: secondaryOrder,
-            genre:       currentGenre
         },
-        success: (resultData) => displayMovies(resultData),
-        error: (error) => console.log("Error fetching movie list data", error)
+        success: () => {
+            console.log("How about here?");
+            jQuery.ajax({
+                dataType: "json",
+                method: "GET",
+                url: "api/movie-list",
+                success: (resultData) => displayMovies(resultData),
+                error: (error) => console.log("Error fetching movie list data", error)
+            });
+        },
+        error: (error) => console.log(error)
     });
 }
 
@@ -184,14 +183,13 @@ function fetchMovieDataWithSessionState() {
             if (sessionData.secondaryField) secondaryField = sessionData.secondaryField;
             if (sessionData.primaryOrder) primaryOrder = sessionData.primaryOrder;
             if (sessionData.secondaryOrder) secondaryOrder = sessionData.secondaryOrder;
-            if (sessionData.currentGenre) currentGenre = sessionData.currentGenre;
 
             $("#page-size-select").val(pageSize);
             $("#primary-field").val(primaryField);
             $("#secondary-field").val(secondaryField);
             $("#primary-order").text(primaryOrder === "ASC" ? "▲" : "▼");
             $("#secondary-order").text(secondaryOrder === "ASC" ? "▲" : "▼");
-
+            console.log("Did we get here?");
             fetchMovieData();
         },
         error: () => {
@@ -201,6 +199,7 @@ function fetchMovieDataWithSessionState() {
 }
 
 $(document).ready(function() {
+    console.log("Hello?");
     handlePagination();
     handleSorting();
     updateSortIndicators();

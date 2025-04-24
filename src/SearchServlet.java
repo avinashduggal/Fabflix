@@ -18,6 +18,7 @@ public class SearchServlet extends HttpServlet {
         for (String field : FIELDS)
             session.setAttribute(field, request.getParameter(field));
         session.setAttribute("list-type", "search");
+        session.setAttribute("currentPage", 1);
         response.setStatus(HttpServletResponse.SC_OK);
     }
 }

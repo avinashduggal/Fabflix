@@ -77,25 +77,22 @@ jQuery.ajax({
     dataType: "json",
     method: "GET",
     url: "api/genres",
-    success: (genreList) => displayGenres(genreList),
+    success: (genreList) => {
+        displayGenres(genreList);
+        $(".genre_select").each(function (index) {
+            $(this).click(function (event) {
+                event.preventDefault();
+                browseByGenre(index);
+            });
+        });
+    },
 });
 
 displayTitleChars();
 
-setTimeout(function() {
-    $(".genre_select").each(function (index) {
-        $(this).click(function (event) {
-            event.preventDefault();
-            browseByGenre(index);
-        });
+$(".title_select").each(function (index) {
+    $(this).click(function (event) {
+        event.preventDefault();
+        browseByTitle(index);
     });
-}, 100); // The timeout is to give the webpage some time to actually generate the elements.
-
-setTimeout(function() {
-    $(".title_select").each(function (index) {
-        $(this).click(function (event) {
-            event.preventDefault();
-            browseByTitle(index);
-        });
-    });
-}, 100); // The timeout is to give the webpage some time to actually generate the elements.
+});

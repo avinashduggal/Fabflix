@@ -16,6 +16,7 @@ public class BrowseServlet extends HttpServlet {
         session.setAttribute("list-type", "browse");
         if (type.equals("genre")) {
             String genreIndex = request.getParameter("genreIndex");
+            System.out.println(genreIndex);
             session.setAttribute("genre", genreIndex);
             session.setAttribute("title-character", "");
         } else {
@@ -23,6 +24,7 @@ public class BrowseServlet extends HttpServlet {
             session.setAttribute("genre", "");
             session.setAttribute("title-character", titleChar);
         }
+        session.setAttribute("currentPage", 1);
         response.setStatus(HttpServletResponse.SC_OK);
     }
 }
