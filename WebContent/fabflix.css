@@ -1,5 +1,5 @@
 body {
-    background-color: #272A2F;
+    background-color: #222222;
     color: white;
 }
 
@@ -8,15 +8,15 @@ body {
 }
 
 .aesthetic-table-header {
-    background-color: #7289D7;
+    background-color: #111111;
 }
 
 #movie_table_body, #star_table_body, #genre_table_body {
-    background-color: #102361;
+    background-color: #222222;
 }
 
 a {
-    color: #F9D618;
+    color: lightgray;
 }
 
 h1 {
@@ -35,7 +35,7 @@ h1 {
     align-items: center;
     justify-content: space-between;
     top: 0px;
-    background: #6178C6;
+    background: black;
     color: white;
     padding: 5px 20px;
     display: flex
@@ -57,7 +57,7 @@ h1 {
 
 .nav-links li a {
     font-weight: bold;
-    color: white;
+    color: #bbbbbb;
     font-size: 24px;
 }
 
@@ -72,7 +72,7 @@ h1 {
 #current {
     font-weight: bold;
     font-size: 24px;
-    color: #F9D618;
+    color: #ffffff;
 }
 
 #title-search {
@@ -105,7 +105,7 @@ h1 {
 }
 
 .btn {
-    background-color: #F9D618;
+    background-color: lightgray;
 }
 
 .genre_table {
@@ -123,4 +123,20 @@ h1 {
     font-size: 30px;
     text-align: center;
     font-weight: bold;
+}
+
+button#prev-page.btn.btn-primary {
+    background-color: #111111;
+}
+
+button#next-page.btn.btn-primary {
+    background-color: #111111;
+}
+
+button#prev-page-bottom.btn.btn-primary {
+    background-color: #111111;
+}
+
+button#next-page-bottom.btn.btn-primary {
+    background-color: #111111;
 }
