@@ -16,7 +16,13 @@ body {
 }
 
 a {
-    color: lightgray;
+    color: #5FAFF9;
+}
+
+a:hover {
+    color: #FFDF00;
+    font-size: 110%;
+    text-decoration: none;
 }
 
 h1 {
@@ -62,7 +68,9 @@ h1 {
 }
 
 .nav-links li a:hover {
-    color: #003366;
+    color: #FFDF00;
+    font-size: 26px;
+    text-decoration: none;
 }
 
 .search_form {
@@ -126,17 +134,49 @@ h1 {
 }
 
 button#prev-page.btn.btn-primary {
-    background-color: #111111;
+    background-color: #222222;
 }
 
 button#next-page.btn.btn-primary {
-    background-color: #111111;
+    background-color: #222222;
 }
 
 button#prev-page-bottom.btn.btn-primary {
-    background-color: #111111;
+    background-color: #222222;
 }
 
 button#next-page-bottom.btn.btn-primary {
+    background-color: #222222;
+}
+
+button#prev-page.btn.btn-primary:disabled {
     background-color: #111111;
+}
+
+button#next-page.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button#prev-page-bottom.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button#next-page-bottom.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button#prev-page.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+button#next-page.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+button#prev-page-bottom.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+button#next-page-bottom.btn.btn-primary:hover:enabled {
+    background-color: #444444;
 }
