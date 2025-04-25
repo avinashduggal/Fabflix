@@ -1,3 +1,5 @@
+// Code adopted from the Java Servlet CS 122B example.
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 

@@ -1,3 +1,5 @@
+// File adopted from CS122B API example.
+
 /**
  * Processes the JSON object returned from the API and updates the HTML.
  * Expected JSON format:
@@ -23,6 +25,9 @@ function singleMovie(resultData) {
     $("#year").text(resultData.movie_year);
     $("#director").text(resultData.movie_director);
     $("#rating").text(resultData.movie_rating);
+    $("#add-to-cart-btn")
+        .show()
+        .attr("data-movie-id", resultData.movie_id);
 
     let genreTableBodyElement = jQuery("#genre_table_body");
     if (resultData.genres) {
@@ -58,14 +63,35 @@ $("#back-to-list").click(function() {
     window.location.href = "movie-list.html";
 });
 
-const urlParams = new URLSearchParams(window.location.search);
-const movieId = urlParams.get("id");
-console.log("Movie ID from URL:", movieId);
+$(document).ready(function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieId = urlParams.get("id");
+    console.log("Movie ID from URL:", movieId);
 
-jQuery.ajax({
-    dataType: "json",
-    method: "GET",
-    url: "api/single-movie?id=" + movieId,
-    success: (resultData) => singleMovie(resultData),
-    error: (error) => console.log("Error fetching movie data", error)
+    $("#add-to-cart-btn").click(function() {
+        $.ajax({
+            url: "api/shopping-cart",
+            method: "POST",
+            data: { action: "add", movieId: movieId },
+        })
+            .done(response => {
+                if (response.status === "success") {
+                    alert("Movie added to cart!");
+                } else {
+                    alert("Error: " + response.message);
+                }
+            })
+            .fail((jqXHR, textStatus) => {
+                console.error("Cart API failed:", textStatus);
+                alert("Could not contact server. Please try again later.");
+            });
+    });
+
+    $.ajax({
+        dataType: "json",
+        method: "GET",
+        url: `api/single-movie?id=${movieId}`,
+        success: singleMovie,
+        error: (err) => console.error("Error fetching movie data", err)
+    });
 });

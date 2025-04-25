@@ -1,3 +1,5 @@
+// File adopted from CS122B API example.
+
 let currentPage = 1;
 let pageSize = 10;
 let sortBy = "rating";
@@ -138,6 +140,10 @@ function displayMovies(resultData) {
         rowHTML += "</th>";
 
         rowHTML += "<th><center>" + movies[i]["movie_rating"] + "</center></th>";
+
+        rowHTML += "<th><button class='btn btn-sm btn-primary add-to-cart' data-movie-id='" +
+            movies[i]['movie_id'] + "'>Add to Cart</button></th>";
+
         rowHTML += "</tr>";
 
         movieTableBodyElement.append(rowHTML);
@@ -197,11 +203,33 @@ function fetchMovieDataWithSessionState() {
     });
 }
 
+function setupAddToCartButtons() {
+    $("#movie_table_body").on("click", ".add-to-cart", function() {
+        const movieId = $(this).data("movie-id");
+        $.ajax({
+            url: 'api/shopping-cart',
+            method: 'POST',
+            data: {
+                action: 'add',
+                movieId: movieId
+            },
+            success: function(response) {
+                if (response.status === 'success') {
+                    alert('Movie added to cart!');
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            }
+        });
+    });
+}
+
 $(document).ready(function() {
     console.log("Hello?");
     handlePagination();
     handleSorting();
     updateSortIndicators();
     setupGenreClicks();
+    setupAddToCartButtons();
     fetchMovieDataWithSessionState();
 });

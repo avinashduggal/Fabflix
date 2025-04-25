@@ -1,3 +1,5 @@
+// Code adopted from the CS 122B SessionServlet example.
+
 import com.google.gson.JsonObject;
 
 import jakarta.servlet.annotation.WebServlet;
@@ -7,36 +9,56 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import utility.UtilityFunctions;
+
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @WebServlet(name = "SessionStateServlet", urlPatterns = "/api/get-session-state")
 public class SessionStateServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
+    private static final Map<String, String> ATTRIBUTES = new LinkedHashMap<>();
+    static {
+        ATTRIBUTES.put("currentPage",   "currentPage");
+        ATTRIBUTES.put("pageSize",      "pageSize");
+        ATTRIBUTES.put("primaryField",  "primaryField");
+        ATTRIBUTES.put("secondaryField","secondaryField");
+        ATTRIBUTES.put("primaryOrd",    "primaryOrder");
+        ATTRIBUTES.put("secondaryOrd",  "secondaryOrder");
+        ATTRIBUTES.put("genre",         "currentGenre");
+    }
+
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        HttpSession session = request.getSession();
+        response.setContentType("application/json");
+        HttpSession session = request.getSession(true);
+
         JsonObject sessionData = new JsonObject();
 
-        if (session.getAttribute("currentPage") != null)
-            sessionData.addProperty("currentPage", Integer.parseInt(session.getAttribute("currentPage").toString()));
+        for (Map.Entry<String, String> entry : ATTRIBUTES.entrySet()) {
+            String attrKey  = entry.getKey();
+            String jsonKey  = entry.getValue();
+            Object  raw     = session.getAttribute(attrKey);
 
-        if (session.getAttribute("pageSize") != null)
-            sessionData.addProperty("pageSize", Integer.parseInt(session.getAttribute("pageSize").toString()));
+            if (raw == null) {
+                continue;
+            }
 
-        if (session.getAttribute("primaryField") != null)
-            sessionData.addProperty("primaryField", session.getAttribute("primaryField").toString());
+            String value = raw.toString();
+            if ("genre".equals(attrKey) && value.isEmpty()) {
+                continue;
+            }
 
-        if (session.getAttribute("secondaryField") != null)
-            sessionData.addProperty("secondaryField", session.getAttribute("secondaryField").toString());
-
-        if (session.getAttribute("primaryOrd") != null)
-            sessionData.addProperty("primaryOrder", session.getAttribute("primaryOrd").toString());
-
-        if (session.getAttribute("secondaryOrd") != null)
-            sessionData.addProperty("secondaryOrder", session.getAttribute("secondaryOrd").toString());
-
-        if (session.getAttribute("genre") != null && !session.getAttribute("genre").toString().isEmpty())
-            sessionData.addProperty("currentGenre", session.getAttribute("genre").toString());
+            if ("currentPage".equals(attrKey) || "pageSize".equals(attrKey)) {
+                try {
+                    sessionData.addProperty(jsonKey, Integer.parseInt(value));
+                } catch (NumberFormatException nfe) {
+                }
+            } else {
+                sessionData.addProperty(jsonKey, value);
+            }
+        }
 
         UtilityFunctions.reportSuccess(sessionData, response);
     }

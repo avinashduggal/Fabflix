@@ -17,5 +17,4 @@ function submitSearch(formSubmitEvent) {
     );
 }
 
-// Bind the submit action of the form to a handler function
 search_form.submit(submitSearch);

@@ -1,3 +1,5 @@
+// File adopted from CS122B API example.
+
 /**
  * Processes the JSON object returned from the API and updates the HTML.
  * Expected JSON format:

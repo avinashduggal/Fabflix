@@ -21,3 +21,5 @@ avinashd (Avinash Duggal)
 - Implemented Single Star extended page -- Task 3
 - Implemented required jump functionalities and keeping session states -- Task 3
 - Modified CSS for improved aesthetics
+- Implemented Shopping Cart Page and Add to Cart Functionalities -- Task 4
+- Implemented Checkout Page -- Task 4
