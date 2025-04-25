@@ -20,6 +20,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
+
+import jdk.jshell.execution.Util;
 import utility.UtilityFunctions;
 
 @WebServlet(name = "ShoppingCartServlet", urlPatterns = "/api/shopping-cart")
@@ -61,21 +63,21 @@ public class ShoppingCartServlet extends HttpServlet {
 
                 try (PreparedStatement statement = conn.prepareStatement(query)) {
                     statement.setString(1, movieId);
-                    ResultSet rs = statement.executeQuery();
+                    try (ResultSet rs = statement.executeQuery()) {
+                        if (rs.next()) {
+                            String title = rs.getString("title");
+                            double price = 9.99;
 
-                    if (rs.next()) {
-                        String title = rs.getString("title");
-                        double price = 9.99;
+                            JsonObject cartItemJson = new JsonObject();
+                            cartItemJson.addProperty("movieId", movieId);
+                            cartItemJson.addProperty("title", title);
+                            cartItemJson.addProperty("price", price);
+                            cartItemJson.addProperty("quantity", item.getQuantity());
+                            cartItemJson.addProperty("subtotal", price * item.getQuantity());
 
-                        JsonObject cartItemJson = new JsonObject();
-                        cartItemJson.addProperty("movieId", movieId);
-                        cartItemJson.addProperty("title", title);
-                        cartItemJson.addProperty("price", price);
-                        cartItemJson.addProperty("quantity", item.getQuantity());
-                        cartItemJson.addProperty("subtotal", price * item.getQuantity());
-
-                        cartItemsJsonArray.add(cartItemJson);
-                        totalPrice += price * item.getQuantity();
+                            cartItemsJsonArray.add(cartItemJson);
+                            totalPrice += price * item.getQuantity();
+                        }
                     }
                 }
             }
@@ -90,7 +92,7 @@ public class ShoppingCartServlet extends HttpServlet {
         responseJsonObject.add("items", cartItemsJsonArray);
         responseJsonObject.addProperty("totalPrice", totalPrice);
         session.setAttribute("totalPrice", totalPrice);
-        response.getWriter().write(responseJsonObject.toString());
+        UtilityFunctions.reportSuccess(responseJsonObject, response);
     }
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
