@@ -10,10 +10,12 @@
 
 kuanga5 (Aaron Kuang)
 - Implemented login/logout functionality -- Task 1
-- Created navbar
+- Created navbar, additional CSS design
 - Implemented search and browse functionality, including the Main page -- Task 2
 - Changed Genre and Star ordering of the Movie List page -- Task 3
 - Fixed browsing by Genre from a Single Movie page -- Task 3
+- Fixed "Place Order" functionality of the Payment page -- Task 4
+- Created Order Confirmation Page -- Task 4
 
 avinashd (Avinash Duggal)
 - Implemented Movie list extended page -- Task 3
@@ -23,3 +25,4 @@ avinashd (Avinash Duggal)
 - Modified CSS for improved aesthetics
 - Implemented Shopping Cart Page and Add to Cart Functionalities -- Task 4
 - Implemented Checkout Page -- Task 4
+- Implemented Payment page and servlet -- Task 4
