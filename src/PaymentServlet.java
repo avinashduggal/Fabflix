@@ -22,7 +22,6 @@ import java.sql.SQLException;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import utility.UtilityFunctions;
 
 @WebServlet(name = "PaymentServlet", urlPatterns = "/api/payment")
 public class PaymentServlet extends HttpServlet {
@@ -47,12 +46,8 @@ public class PaymentServlet extends HttpServlet {
         HashMap<String, ShoppingCartServlet.CartItem> cartItems =
                 (HashMap<String, ShoppingCartServlet.CartItem>) session.getAttribute("cartItems");
 
-        JsonObject responseJsonObject = new JsonObject();
-
         if (cartItems == null || cartItems.isEmpty()) {
-            responseJsonObject.addProperty("status", "error");
-            responseJsonObject.addProperty("message", "Shopping cart is empty");
-            response.getWriter().write(responseJsonObject.toString());
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             return;
         }
 
@@ -60,36 +55,27 @@ public class PaymentServlet extends HttpServlet {
             boolean isValidCard = verifyCreditCard(conn, firstName, lastName, creditCardNumber, expirationDate);
 
             if (!isValidCard) {
-                responseJsonObject.addProperty("status", "error");
-                responseJsonObject.addProperty("message", "Invalid payment information");
-                response.getWriter().write(responseJsonObject.toString());
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 return;
             }
 
             String customerId = getCustomerId(conn, firstName, lastName);
             if (customerId == null) {
-                responseJsonObject.addProperty("status", "error");
-                responseJsonObject.addProperty("message", "Customer not found");
-                response.getWriter().write(responseJsonObject.toString());
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 return;
             }
 
             conn.setAutoCommit(false);
 
             try {
-                String saleId = createSaleRecord(conn, customerId);
-
-                double totalPrice = addItemsToSale(conn, saleId, cartItems);
-
+                String saleId = createSaleRecord(conn, cartItems, customerId);
+                double totalPrice = (double) session.getAttribute("totalPrice");
                 conn.commit();
-
-                cartItems.clear();
-                session.setAttribute("cartItems", cartItems);
-
-                responseJsonObject.addProperty("status", "success");
-                responseJsonObject.addProperty("message", "Order placed successfully");
-                responseJsonObject.addProperty("saleId", saleId);
-                responseJsonObject.addProperty("totalPrice", totalPrice);
+                session.setAttribute("saleItems", cartItems);
+                session.setAttribute("salePrice", totalPrice);
+                session.setAttribute("saleId", saleId);
+                session.removeAttribute("cartItems");
+                session.removeAttribute("totalPrice");
 
             } catch (Exception e) {
                 conn.rollback();
@@ -99,12 +85,11 @@ public class PaymentServlet extends HttpServlet {
             }
 
         } catch (Exception e) {
-            responseJsonObject.addProperty("status", "error");
-            responseJsonObject.addProperty("message", e.getMessage());
             e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            return;
         }
-
-        response.getWriter().write(responseJsonObject.toString());
+        response.setStatus(HttpServletResponse.SC_OK);
     }
 
     private boolean verifyCreditCard(Connection conn, String firstName, String lastName,
@@ -144,13 +129,17 @@ public class PaymentServlet extends HttpServlet {
         }
     }
 
-    private String createSaleRecord(Connection conn, String customerId) throws SQLException {
-        String query = "INSERT INTO sales (customerId, saleDate) VALUES (?, ?)";
+    private String createSaleRecord(Connection conn, HashMap<String, ShoppingCartServlet.CartItem> cartItems, String customerId) throws SQLException {
+        String query = "INSERT INTO sales (customerId, movieId, quantity, saleDate) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement statement = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, customerId);
-            statement.setTimestamp(2, new Timestamp(new Date().getTime()));
-            statement.executeUpdate();
+            statement.setTimestamp(4, new Timestamp(new Date().getTime()));
+            for (ShoppingCartServlet.CartItem item : cartItems.values()) {
+                statement.setString(2, item.getMovieId());
+                statement.setInt(3, item.getQuantity());
+                statement.executeUpdate();
+            }
 
             ResultSet rs = statement.getGeneratedKeys();
             if (rs.next()) {

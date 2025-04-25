@@ -89,6 +89,7 @@ public class ShoppingCartServlet extends HttpServlet {
 
         responseJsonObject.add("items", cartItemsJsonArray);
         responseJsonObject.addProperty("totalPrice", totalPrice);
+        session.setAttribute("totalPrice", totalPrice);
         response.getWriter().write(responseJsonObject.toString());
     }
 

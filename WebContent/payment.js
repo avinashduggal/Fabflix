@@ -28,6 +28,16 @@ function loadCartTotal() {
     });
 }
 
+function paymentSuccess() {
+    showMessage('Payment successful! Redirecting to confirmation...', 'success');
+    window.location.href = 'confirmation.html';
+}
+
+function paymentFailure() {
+    showMessage('Payment processing error: Make sure your credentials are correct.', 'error');
+    $('#submit-payment').prop('disabled', false).text('Place Order');
+}
+
 function processPayment() {
     const formData = {
         firstName: $('#first-name').val(),
@@ -47,21 +57,8 @@ function processPayment() {
         url: 'api/payment',
         method: 'POST',
         data: formData,
-        success: function(response) {
-            if (response.status === 'success') {
-                showMessage('Payment successful! Redirecting to confirmation...', 'success');
-                setTimeout(function() {
-                    window.location.href = 'confirmation.html?saleId=' + response.saleId;
-                }, 2000);
-            } else {
-                showMessage(response.message, 'error');
-                $('#submit-payment').prop('disabled', false).text('Place Order');
-            }
-        },
-        error: function(xhr, status, error) {
-            showMessage('Payment processing error: ' + error, 'error');
-            $('#submit-payment').prop('disabled', false).text('Place Order');
-        }
+        success: paymentSuccess,
+        error: paymentFailure
     });
 }
 
@@ -80,30 +77,14 @@ function validatePaymentForm(formData) {
         isValid = false;
     }
 
-    const ccNum = formData.creditCardNumber.replace(/\D/g, '');
-    if (!ccNum || ccNum.length < 15 || ccNum.length > 16) {
+    if (!formData.creditCardNumber.replace(/\D/g, '')) {
         $('#credit-card').addClass('is-invalid');
         isValid = false;
     }
 
-    const expDateRegex = /^(0[1-9]|1[0-2])\/([0-9]{2})$/;
-    if (!expDateRegex.test(formData.expirationDate)) {
+    if (!formData.expirationDate) {
         $('#expiration-date').addClass('is-invalid');
         isValid = false;
-    } else {
-        const parts = formData.expirationDate.split('/');
-        const month = parseInt(parts[0], 10);
-        const year = parseInt('20' + parts[1], 10);
-
-        const now = new Date();
-        const currentYear = now.getFullYear();
-        const currentMonth = now.getMonth() + 1;
-
-        if (year < currentYear || (year === currentYear && month < currentMonth)) {
-            $('#expiration-date').addClass('is-invalid');
-            showMessage('Credit card is expired', 'error');
-            isValid = false;
-        }
     }
 
     if (!isValid) {

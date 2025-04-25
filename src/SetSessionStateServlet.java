@@ -38,9 +38,6 @@ public class SetSessionStateServlet extends HttpServlet {
             session.setAttribute("primaryOrd", primaryOrd);
             session.setAttribute("secondaryOrd", secondaryOrd);
             response.setStatus(HttpServletResponse.SC_OK);
-            System.out.println("Success");
-
-
         } catch (Exception e) {
             System.out.println(e);
         }

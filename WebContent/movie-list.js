@@ -163,7 +163,6 @@ function fetchMovieData() {
             secondaryOrd: secondaryOrder,
         },
         success: () => {
-            console.log("How about here?");
             jQuery.ajax({
                 dataType: "json",
                 method: "GET",
