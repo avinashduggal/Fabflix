@@ -22,7 +22,6 @@ avinashd (Avinash Duggal)
 - Implemented Single Movie extended page -- Task 3
 - Implemented Single Star extended page -- Task 3
 - Implemented required jump functionalities and keeping session states -- Task 3
-- Modified CSS for improved aesthetics
+- Modified original CSS for improved aesthetics (transitioned to a dark theme)
 - Implemented Shopping Cart Page and Add to Cart Functionalities -- Task 4
-- Implemented Checkout Page -- Task 4
 - Implemented Payment page and servlet -- Task 4
