@@ -11,10 +11,6 @@ body {
     background-color: #111111;
 }
 
-#movie_table_body, #star_table_body, #genre_table_body {
-    background-color: #222222;
-}
-
 a {
     color: #5FAFF9;
 }
@@ -45,6 +41,36 @@ h1 {
     color: white;
     padding: 5px 20px;
     display: flex
+}
+
+.sort-btn {
+    cursor: pointer;
+    user-select: none;
+}
+
+.sort-btn:hover {
+    text-decoration: underline;
+}
+
+.controls-container {
+    display: flex;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.pagination-controls {
+    display: flex;
+    position: absolute;
+    justify-content: center;
+    left: 50%;
+    transform: translate(-50%, -75%);
+    align-items: center;
+    margin: 20px 0;
+    padding: 5px;
+}
+
+.pagination-controls button, .pagination-controls select {
+    margin: 0 10px;
 }
 
 .nav-links {
@@ -193,6 +219,15 @@ td {
     color: #000000;
 }
 
+#movie_table_body, #star_table_body, #genre_table_body {
+    background-color: #222222;
+    color: white;
+}
+
+#movie_table_body td {
+    color: white;
+}
+
 button.btn.btn-sm.btn-secondary.increase-qty {
     background-color: #222222
 }
@@ -222,5 +257,13 @@ button#checkout-button.btn.btn-success {
 }
 
 button#checkout-button.btn.btn-success:hover:enabled {
+    background-color: #444444;
+}
+
+#add-to-cart-btn {
+    background-color: #222222;
+}
+
+#add-to-cart-btn:hover:enabled {
     background-color: #444444;
 }
