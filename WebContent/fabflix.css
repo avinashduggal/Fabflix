@@ -159,6 +159,19 @@ h1 {
     font-weight: bold;
 }
 
+button.btn.btn-primary {
+    background-color: #222222;
+}
+
+button.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+
 button#prev-page.btn.btn-primary {
     background-color: #222222;
 }

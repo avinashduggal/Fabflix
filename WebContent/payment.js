@@ -121,3 +121,7 @@ function showMessage(message, type) {
         </div>
     `);
 }
+
+$("#back-to-list").click(function() {
+    window.location.href = "movie-list.html";
+});
