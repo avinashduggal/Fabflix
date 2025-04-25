@@ -74,7 +74,7 @@
 
       <div class="form-group">
         <label for="credit-card">Credit Card Number</label>
-        <input type="text"
+        <input type="password"
                class="form-control"
                id="credit-card"
                placeholder="•••• •••• •••• ••••"
@@ -87,20 +87,18 @@
 
       <div class="form-group">
         <label for="expiration-date">Expiration Date (MM/YY)</label>
-        <input type="text"
+        <input type="date"
                class="form-control"
                id="expiration-date"
-               placeholder="MM/YY"
-               maxlength="5"
                required>
         <div class="invalid-feedback">
-          Enter expiration in MM/YY format.
+          Invalid date.
         </div>
       </div>
 
       <button type="submit"
               id="submit-payment"
-              class="btn btn-success">
+              class="btn btn-success btn-full-size">
         Place Order
       </button>
     </form>

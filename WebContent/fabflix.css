@@ -265,6 +265,15 @@ button.btn.btn-sm.btn-danger.remove-item:hover:enabled {
     background-color: #444444;
 }
 
+button.btn.btn-success.btn-full-size {
+    width:100%;
+    background-color: #222222;
+}
+
+button.btn.btn-success.btn-full-size:hover {
+    background-color: #444444;
+}
+
 button#checkout-button.btn.btn-success {
     background-color: #222222;
 }
