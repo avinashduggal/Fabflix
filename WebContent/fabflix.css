@@ -26,6 +26,27 @@ h1 {
     text-align: center;
 }
 
+.confirmation-header {
+    padding-bottom: 10px;
+    text-align: center;
+}
+
+#sale-id {
+    text-align: center;
+}
+
+.white-out {
+    color: white;
+}
+
+#sale-items {
+    color: white;
+}
+
+#sale-price {
+    color: white;
+}
+
 .browse_header {
     padding-bottom: 10px;
     text-align: center;
