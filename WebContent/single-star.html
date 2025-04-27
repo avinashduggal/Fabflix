@@ -18,23 +18,43 @@
 </head>
 <body>
 
-<p><a href="index.html" class="btn btn-secondary">Back to Movie List</a></p>
+<nav class="navbar">
+  <img src="fabflix.png" alt="Fabflix Logo" height="100">
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="top20.html">Top 20</a></li>
+    <li><span id="current">Star</span></li>
+    <li><a href="#" id="logout_button">Logout</a></li>
+    <li><a href="shopping-cart.html">Checkout</a></li>
+  </ul>
+  <form class="search_form">
+    <input type="text" name="title" id="title-search" placeholder="Title">
+    <input type="number" name="year" id="year-search" placeholder="Year">
+    <input type="text" name="director" id="director-search" placeholder="Director">
+    <input type="text" name="star" id="star-search" placeholder="Star">
+    <button type="submit" class="btn btn-sm">Search</button>
+  </form>
+  <button id="back-to-list" class='btn btn-sm btn-primary'>Back to Movie List</button>
+</nav>
+<div class="other-content">
+  <h1 id="star_name">Star Name</h1>
+  <h2>Year of Birth: <span id="star_birth_year"></span></h2>
 
-<h1 id="star_name">Star Name</h1>
-<h2>Year of Birth: <span id="star_birth_year"></span></h2>
-
-<table id="movie_table" class="table table-striped border">
-  <thead>
-  <tr class="aesthetic-table-header">
-    <th>Movies</th>
-  </tr>
-  </thead>
-  <tbody id="movie_table_body"></tbody>
-</table>
-
+  <table id="movie_table" class="table table-striped border">
+    <thead>
+    <tr class="aesthetic-table-header">
+      <th>Movies</th>
+      <th>Year</th>
+    </tr>
+    </thead>
+    <tbody id="movie_table_body"></tbody>
+  </table>
+</div>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
 <script src="single-star.js"></script>
+<script src="search.js"></script>
+<script src="logout.js"></script>
 </body>
 </html>

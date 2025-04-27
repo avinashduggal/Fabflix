@@ -1,0 +1,68 @@
+<!-- File adopted from CS122B API example. -->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="fabflix.css">
+
+    <title>Top 20 Movies</title>
+</head>
+<body>
+
+<nav class="navbar">
+    <img src="fabflix.png" alt="Fabflix Logo" height="100">
+    <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><span id="current">Top 20</span></li>
+        <li><a href="#" id="logout_button">Logout</a></li>
+        <li><a href="shopping-cart.html">Checkout</a></li>
+    </ul>
+    <form class="search_form">
+        <input type="text" name="title" id="title-search" placeholder="Title">
+        <input type="number" name="year" id="year-search" placeholder="Year">
+        <input type="text" name="director" id="director-search" placeholder="Director">
+        <input type="text" name="star" id="star-search" placeholder="Star">
+        <button type="submit" class="btn btn-sm">Search</button>
+    </form>
+</nav>
+
+<div class="other-content">
+
+    <h1>Top 20 Highest Rated Movies</h1>
+    <table id=movie_table class="table table-striped border">
+        <!-- Create a table header -->
+        <thead>
+        <tr class="aesthetic-table-header">
+            <!-- Titles of each column-->
+            <th>Rank</th>
+            <th>Title</th>
+            <th>Year</th>
+            <th>Director</th>
+            <th>Genres</th>
+            <th>Stars</th>
+            <th>Rating</th>
+            <th></th>
+        </tr>
+        </thead>
+
+        <tbody id=movie_table_body></tbody>
+    </table>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script src="top20.js"></script>
+<script src="search.js"></script>
+<script src="logout.js"></script>
+</body>
+</html>

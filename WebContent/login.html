@@ -1,0 +1,50 @@
+<!-- Code adapted from CS 122B Project2 Login Example. -->
+
+<!-- This page will be redirected from any url if you are not logged in -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login to Fabflix</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="fabflix.css">
+</head>
+<body>
+<nav class="navbar">
+    <img src="fabflix.png" alt="Fabflix Logo" height="100">
+</nav>
+
+<div class="other-content">
+<h1>Login to Fabflix</h1>
+    <br>
+    <br>
+    <div class="login">
+<form id="login_form" method="post" action="#">
+    <label><b>Email &nbsp &nbsp &nbsp</b></label>
+    <label>
+        <input name="email" placeholder="Enter Email" type="text">
+    </label>
+    <br>
+    <label><b>Password</b></label>
+    <label>
+        <input name="password" placeholder="Enter Password" type="password">
+    </label>
+    <br>
+    <br>
+    <input id="login_button" type="submit" value="Login">
+</form>
+    </div>
+
+<div id="login_error_message"></div>
+</div>
+<!-- include jQuery-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<!-- include our own JS file -->
+<script src="./login.js"></script>
+
+</body>
+</html>

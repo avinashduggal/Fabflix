@@ -1,0 +1,44 @@
+// Code adapted from CS122B Project 2 Login Example.
+
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.ArrayList;
+
+@WebFilter(filterName = "LoginFilter", urlPatterns = "/*")
+public class LoginFilter implements Filter {
+    private final ArrayList<String> allowedURIs = new ArrayList<>();
+
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        HttpServletResponse httpResponse = (HttpServletResponse) response;
+
+        String uri = httpRequest.getRequestURI();
+        System.out.println("LoginFilter: " + uri);
+
+        if (this.isUrlAllowedWithoutLogin(uri) || httpRequest.getSession().getAttribute("user") != null)
+            chain.doFilter(request, response);
+        else
+            httpResponse.sendRedirect("login.html");
+    }
+
+    private boolean isUrlAllowedWithoutLogin(String requestURI) {
+        return allowedURIs.stream().anyMatch(requestURI.toLowerCase()::endsWith);
+    }
+
+    public void init(FilterConfig fConfig) {
+        allowedURIs.add("login.html");
+        allowedURIs.add("login.js");
+        allowedURIs.add("api/login");
+        allowedURIs.add("api/logout");
+        allowedURIs.add("fabflix.css");
+        allowedURIs.add("fabflix.png");
+    }
+
+    public void destroy() {
+        // ignored.
+    }
+
+}

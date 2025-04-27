@@ -1,21 +1,327 @@
 body {
-    background-color: #272A2F;
+    background-color: #222222;
     color: white;
+}
+
+.other-content {
     padding: 20px;
 }
 
 .aesthetic-table-header {
-    background-color: #7289D7;
-}
-
-#movie_table_body, #star_table_body, #genre_table_body {
-    background-color: #102361;
+    background-color: #111111;
 }
 
 a {
-    color: #43ABC9;
+    color: #5FAFF9;
 }
+
+.login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+}
+
+#login_button {
+    width: 100%;
+}
+#login_error_message {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+a:hover {
+    color: #FFDF00;
+    font-size: 110%;
+    text-decoration: none;
+}
+
 h1 {
     padding-bottom: 10px;
     text-align: center;
+}
+
+.confirmation-header {
+    padding-bottom: 10px;
+    text-align: center;
+}
+
+#sale-id {
+    text-align: center;
+}
+
+.white-out {
+    color: white;
+}
+
+#sale-items {
+    color: white;
+}
+
+#sale-price {
+    color: white;
+}
+
+.browse_header {
+    padding-bottom: 10px;
+    text-align: center;
+}
+
+.navbar {
+    width:100%;
+    position: sticky;
+    align-items: center;
+    justify-content: space-between;
+    top: 0px;
+    background: black;
+    color: white;
+    padding: 5px 20px;
+    display: flex
+}
+
+.sort-btn {
+    cursor: pointer;
+    user-select: none;
+}
+
+.sort-btn:hover {
+    text-decoration: underline;
+}
+
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.pagination-controls button, .pagination-controls select {
+    margin: 0 10px;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    margin-top: 17px;
+}
+
+.nav-links li {
+    margin-right: 20px;
+}
+
+.nav-links li:last-child {
+    margin-right: 0;
+}
+
+.nav-links li a {
+    font-weight: bold;
+    color: #bbbbbb;
+    font-size: 24px;
+}
+
+.nav-links li a:hover {
+    color: #FFDF00;
+    font-size: 26px;
+    text-decoration: none;
+}
+
+.search_form {
+    text-align: right;
+}
+
+#current {
+    font-weight: bold;
+    font-size: 24px;
+    color: #ffffff;
+}
+
+#title-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border: 2px solid #fff;
+    border-radius: 5px;
+}
+
+#year-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+    width: 75px;
+}
+
+#director-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border: 2px solid #fff;
+    border-radius: 5px;
+}
+
+#star-search {
+    padding: 5px 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+}
+
+.btn {
+    background-color: lightgray;
+}
+
+.genre_table {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.genre_table_cell {
+    padding: 15px;
+    font-size: 20px;
+}
+
+#title_char_list {
+    font-size: 30px;
+    text-align: center;
+    font-weight: bold;
+}
+
+button.btn.btn-primary {
+    background-color: #222222;
+}
+
+button.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+
+button#prev-page.btn.btn-primary {
+    background-color: #222222;
+}
+
+button#next-page.btn.btn-primary {
+    background-color: #222222;
+}
+
+button#prev-page-bottom.btn.btn-primary {
+    background-color: #222222;
+}
+
+button#next-page-bottom.btn.btn-primary {
+    background-color: #222222;
+}
+
+button#prev-page.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button#next-page.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button#prev-page-bottom.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button#next-page-bottom.btn.btn-primary:disabled {
+    background-color: #111111;
+}
+
+button#prev-page.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+button#next-page.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+button#prev-page-bottom.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+button#next-page-bottom.btn.btn-primary:hover:enabled {
+    background-color: #444444;
+}
+
+button.btn.btn-sm.btn-primary.add-to-cart {
+    background-color: #222222;
+}
+
+button.btn.btn-sm.btn-primary.add-to-cart:hover:enabled {
+    background-color: #444444;
+}
+
+td {
+    color: #000000;
+}
+
+#movie_table_body, #star_table_body, #genre_table_body {
+    background-color: #222222;
+    color: white;
+}
+
+#movie_table_body td {
+    color: white;
+}
+
+button.btn.btn-sm.btn-secondary.increase-qty {
+    background-color: #222222
+}
+
+button.btn.btn-sm.btn-secondary.increase-qty:hover:enabled {
+    background-color: #444444
+}
+
+button.btn.btn-sm.btn-secondary.decrease-qty {
+    background-color: #222222
+}
+
+button.btn.btn-sm.btn-secondary.decrease-qty:hover:enabled {
+    background-color: #444444
+}
+
+button.btn.btn-sm.btn-danger.remove-item {
+    background-color: #222222;
+}
+
+button.btn.btn-sm.btn-danger.remove-item:hover:enabled {
+    background-color: #444444;
+}
+
+button.btn.btn-success.btn-full-size {
+    width:100%;
+    background-color: #222222;
+}
+
+button.btn.btn-success.btn-full-size:hover {
+    background-color: #444444;
+}
+
+button#checkout-button.btn.btn-success {
+    background-color: #222222;
+}
+
+button#checkout-button.btn.btn-success:hover:enabled {
+    background-color: #444444;
+}
+
+#add-to-cart-btn {
+    background-color: #222222;
+}
+
+#add-to-cart-btn:hover:enabled {
+    background-color: #444444;
+}
+
+button.btn.btn-sm {
+    background-color: #222222;
+    color: #ffffff
+}
+
+button.btn.btn-sm:hover:enabled {
+    background-color: #444444;
 }

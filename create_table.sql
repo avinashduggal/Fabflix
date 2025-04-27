@@ -63,7 +63,8 @@ CREATE TABLE sales (
     customerId int NOT NULL,
     movieId varchar(10) NOT NULL,
     saleDate date NOT NULL,
-    PRIMARY KEY (id),
+    quantity int,
+    PRIMARY KEY (id, movieId),
     FOREIGN KEY (customerId) REFERENCES customers(id),
     FOREIGN KEY (movieId) REFERENCES movies(id)
 );

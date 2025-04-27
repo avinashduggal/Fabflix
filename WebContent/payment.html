@@ -1,0 +1,116 @@
+<!-- File adopted from CS122B API example. -->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+        integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+  <link rel="stylesheet" href="fabflix.css">
+
+  <title>Shopping Cart - Fabflix</title>
+</head>
+<body>
+
+<nav class="navbar">
+  <img src="fabflix.png" alt="Fabflix Logo" height="100">
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="top20.html">Top 20</a></li>
+    <li><span id="current">Payment</span></li>
+    <li><a href="#" id="logout_button">Logout</a></li>
+    <li><a href="shopping-cart.html">Checkout</a></li>
+  </ul>
+  <form class="search_form">
+    <input type="text" name="title" id="title-search" placeholder="Title">
+    <input type="number" name="year" id="year-search" placeholder="Year">
+    <input type="text" name="director" id="director-search" placeholder="Director">
+    <input type="text" name="star" id="star-search" placeholder="Star">
+    <button type="submit" class="btn btn-sm">Search</button>
+  </form>
+  <button id="back-to-list" class='btn btn-sm btn-primary'>Back to Movie List</button>
+</nav>
+
+<div class="other-content">
+  <div class="container mt-4">
+    <h2>Payment</h2>
+
+    <div class="mb-3">
+      <strong>Total Amount:</strong>
+      <span id="total-amount">$0.00</span>
+    </div>
+
+    <div id="payment-status"></div>
+
+    <form id="payment-form" class="needs-validation" novalidate>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label for="first-name">First Name</label>
+          <input type="text"
+                 class="form-control"
+                 id="first-name"
+                 placeholder="John"
+                 required>
+          <div class="invalid-feedback">
+            First name required.
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label for="last-name">Last Name</label>
+          <input type="text"
+                 class="form-control"
+                 id="last-name"
+                 placeholder="Doe"
+                 required>
+          <div class="invalid-feedback">
+            Last name required.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="credit-card">Credit Card Number</label>
+        <input type="password"
+               class="form-control"
+               id="credit-card"
+               placeholder="•••• •••• •••• ••••"
+               required>
+        <div class="invalid-feedback">
+          Enter a valid credit-card number.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="expiration-date">Expiration Date (MM/DD/YYYY)</label>
+        <input type="date"
+               class="form-control"
+               id="expiration-date"
+               required>
+        <div class="invalid-feedback">
+          Invalid date.
+        </div>
+      </div>
+
+      <button type="submit"
+              id="submit-payment"
+              class="btn btn-success btn-full-size">
+        Place Order
+      </button>
+    </form>
+  </div>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script src="payment.js"></script>
+<script src="search.js"></script>
+<script src="logout.js"></script>
+</body>
+</html>

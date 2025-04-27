@@ -1,0 +1,112 @@
+<!-- File adopted from CS122B API example. -->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="fabflix.css">
+
+    <title>Movie List Results</title>
+</head>
+<body>
+
+<nav class="navbar">
+    <img src="fabflix.png" alt="Fabflix Logo" height="100">
+    <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="top20.html">Top 20</a></li>
+        <li><span id="current">Results</span></li>
+        <li><a href="#" id="logout_button">Logout</a></li>
+        <li><a href="shopping-cart.html">Checkout</a></li>
+    </ul>
+    <form class="search_form">
+        <input type="text" name="title" id="title-search" placeholder="Title">
+        <input type="number" name="year" id="year-search" placeholder="Year">
+        <input type="text" name="director" id="director-search" placeholder="Director">
+        <input type="text" name="star" id="star-search" placeholder="Star">
+        <button type="submit" class="btn btn-sm">Search</button>
+    </form>
+</nav>
+
+<div class="other-content">
+    <h1>List of Movie Results</h1>
+
+    <!-- Sorting and pagination controls -->
+    <div class="controls-container">
+        <div class="sorting-controls">
+            <label>
+                Primary sort:
+                <select id="primary-field">
+                    <option value="title">Title</option>
+                    <option value="rating">Rating</option>
+                </select>
+            </label>
+            <button id="primary-order" class="sort-btn">▲</button>
+
+            <label>
+                Secondary sort:
+                <select id="secondary-field">
+                    <option value="rating">Rating</option>
+                    <option value="title">Title</option>
+                </select>
+            </label>
+            <button id="secondary-order" class="sort-btn">▲</button>
+        </div>
+
+        <div class="pagination-controls">
+            <button id="prev-page" class="btn btn-primary">Previous</button>
+            <span id="current-page-info">Page 1</span>
+            <button id="next-page" class="btn btn-primary">Next</button>
+
+            <label for="page-size-select">Items per page:</label>
+            <select id="page-size-select" class="form-control" style="width: auto">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+    </div>
+
+    <table id=movie_table class="table table-striped border">
+        <!-- Create a table header -->
+        <thead>
+        <tr class="aesthetic-table-header">
+            <!-- Titles of each column-->
+            <th id="header-title">Title</th>
+            <th>Year</th>
+            <th>Director</th>
+            <th>Genres</th>
+            <th>Stars</th>
+            <th id="header-rating">Rating</th>
+            <th></th>
+        </tr>
+        </thead>
+
+        <tbody id=movie_table_body></tbody>
+    </table>
+
+    <!-- Duplicate pagination controls at the bottom for convenience -->
+    <div class="pagination-controls">
+        <button id="prev-page-bottom" class="btn btn-primary">Previous</button>
+        <span id="current-page-info-bottom">Page 1</span>
+        <button id="next-page-bottom" class="btn btn-primary">Next</button>
+    </div>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script src="movie-list.js"></script>
+<script src="search.js"></script>
+<script src="logout.js"></script>
+</body>
+</html>
