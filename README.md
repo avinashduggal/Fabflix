@@ -25,3 +25,4 @@ avinashd (Avinash Duggal)
 - Modified original CSS for improved aesthetics (transitioned to a dark theme)
 - Implemented Shopping Cart Page and Add to Cart Functionalities -- Task 4
 - Implemented Payment page and servlet -- Task 4
+- Additional modification to the webpages by adding a logo
