@@ -16,12 +16,23 @@ public class LoginFilter implements Filter {
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
         String uri = httpRequest.getRequestURI();
+        boolean found = false;
+        StringBuilder baseURL = new StringBuilder();
+        for (char c : uri.toCharArray()) {
+            if ((c == '/') && found) {
+                break;
+            }
+            if (c == '/') {
+                found = true;
+            }
+            baseURL.append(c);
+        }
         System.out.println("LoginFilter: " + uri);
 
         if (this.isUrlAllowedWithoutLogin(uri) || httpRequest.getSession().getAttribute("user") != null)
             chain.doFilter(request, response);
         else
-            httpResponse.sendRedirect("login.html");
+            httpResponse.sendRedirect(baseURL.toString() + "/login.html");
     }
 
     private boolean isUrlAllowedWithoutLogin(String requestURI) {
