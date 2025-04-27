@@ -300,3 +300,12 @@ button#checkout-button.btn.btn-success:hover:enabled {
 #add-to-cart-btn:hover:enabled {
     background-color: #444444;
 }
+
+button.btn.btn-sm {
+    background-color: #222222;
+    color: #ffffff
+}
+
+button.btn.btn-sm:hover:enabled {
+    background-color: #444444;
+}
