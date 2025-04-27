@@ -15,6 +15,22 @@ a {
     color: #5FAFF9;
 }
 
+.login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+}
+
+#login_button {
+    width: 100%;
+}
+#login_error_message {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 a:hover {
     color: #FFDF00;
     font-size: 110%;

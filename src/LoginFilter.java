@@ -34,6 +34,7 @@ public class LoginFilter implements Filter {
         allowedURIs.add("api/login");
         allowedURIs.add("api/logout");
         allowedURIs.add("fabflix.css");
+        allowedURIs.add("fabflix.png");
     }
 
     public void destroy() {
