@@ -193,7 +193,6 @@ function fetchMovieDataWithSessionState() {
             $("#secondary-field").val(secondaryField);
             $("#primary-order").text(primaryOrder === "ASC" ? "▲" : "▼");
             $("#secondary-order").text(secondaryOrder === "ASC" ? "▲" : "▼");
-            console.log("Did we get here?");
             fetchMovieData();
         },
         error: () => {
@@ -224,7 +223,6 @@ function setupAddToCartButtons() {
 }
 
 $(document).ready(function() {
-    console.log("Hello?");
     handlePagination();
     handleSorting();
     updateSortIndicators();
