@@ -11,5 +11,6 @@
  5. Project 2 Contributions by each member:
 
 kuanga5 (Aaron Kuang)
+- Implemented ReCAPTCHA Verification -- Task 1
 
 avinashd (Avinash Duggal)
