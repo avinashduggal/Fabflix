@@ -15,6 +15,11 @@ a {
     color: #5FAFF9;
 }
 
+.g-recaptcha {
+    margin: 0 auto;
+    display: table;
+}
+
 .login {
     display: flex;
     justify-content: center;
