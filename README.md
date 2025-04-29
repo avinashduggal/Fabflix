@@ -12,5 +12,6 @@
 
 kuanga5 (Aaron Kuang)
 - Implemented ReCAPTCHA Verification -- Task 1
+- Encrypted Passwords -- Task 4
 
 avinashd (Avinash Duggal)
