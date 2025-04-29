@@ -76,3 +76,10 @@ CREATE TABLE ratings (
     PRIMARY KEY (movieId),
     FOREIGN KEY (movieId) REFERENCES movies(id)
 );
+
+CREATE TABLE employees (
+    email varchar(50),
+    password varchar(20) NOT NULL,
+    fullname varchar(100),
+    PRIMARY KEY (email)
+)
