@@ -12,6 +12,7 @@
 
 kuanga5 (Aaron Kuang)
 - Implemented ReCAPTCHA Verification -- Task 1
+- Switched to HTTPS -- Task 2
 - Encrypted Passwords -- Task 4
 
 avinashd (Avinash Duggal)
