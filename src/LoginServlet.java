@@ -16,6 +16,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
+import org.jasypt.util.password.StrongPasswordEncryptor;
+
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
@@ -74,8 +76,9 @@ public class LoginServlet extends HttpServlet {
                     return;
                 }
 
+                StrongPasswordEncryptor passwordEncryptor = new StrongPasswordEncryptor();
                 do {
-                    if (!rsPassword.getString("password").equals(password))
+                    if (!passwordEncryptor.checkPassword(password, rsPassword.getString("password")))
                         continue;
                     loginSuccess(request, response, responseJsonObject, email);
                     return;
