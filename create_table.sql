@@ -82,4 +82,4 @@ CREATE TABLE employees (
     password varchar(20) NOT NULL,
     fullname varchar(100),
     PRIMARY KEY (email)
-)
+);
