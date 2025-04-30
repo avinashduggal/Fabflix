@@ -60,9 +60,7 @@ public class LoginServlet extends HttpServlet {
 
         JsonObject responseJsonObject = new JsonObject();
         // Verify reCAPTCHA
-        try {
-            RecaptchaVerifyUtils.verify(gRecaptchaResponse);
-        } catch (Exception e) {
+        if (!RecaptchaVerifyUtils.verify(gRecaptchaResponse)) {
             loginFail(request, response, responseJsonObject, "ReCAPTCHA Verification Failed");
             return;
         }

@@ -12,45 +12,44 @@ public class RecaptchaVerifyUtils {
 
     public static final String SITE_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
 
-    public static void verify(String gRecaptchaResponse) throws Exception {
-        URL verifyUrl = new URL(SITE_VERIFY_URL);
+    public static boolean verify(String gRecaptchaResponse) {
+        try {
+            URL verifyUrl = new URL(SITE_VERIFY_URL);
 
-        // Open Connection to URL
-        HttpsURLConnection conn = (HttpsURLConnection) verifyUrl.openConnection();
+            // Open Connection to URL
+            HttpsURLConnection conn = (HttpsURLConnection) verifyUrl.openConnection();
 
-        // Add Request Header
-        conn.setRequestMethod("POST");
-        conn.setRequestProperty("User-Agent", "Mozilla/5.0");
-        conn.setRequestProperty("Accept-Language", "en-US,en;q=0.5");
+            // Add Request Header
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+            conn.setRequestProperty("Accept-Language", "en-US,en;q=0.5");
 
-        // Data will be sent to the server.
-        String postParams = "secret=" + RecaptchaConstants.SECRET_KEY + "&response=" + gRecaptchaResponse;
+            // Data will be sent to the server.
+            String postParams = "secret=" + RecaptchaConstants.SECRET_KEY + "&response=" + gRecaptchaResponse;
 
-        // Send Request
-        conn.setDoOutput(true);
+            // Send Request
+            conn.setDoOutput(true);
 
-        // Get the output stream of Connection
-        // Write data in this stream, which means to send data to Server.
-        OutputStream outStream = conn.getOutputStream();
-        outStream.write(postParams.getBytes());
+            // Get the output stream of Connection
+            // Write data in this stream, which means to send data to Server.
+            OutputStream outStream = conn.getOutputStream();
+            outStream.write(postParams.getBytes());
 
-        outStream.flush();
-        outStream.close();
+            outStream.flush();
+            outStream.close();
 
-        // Get the InputStream from Connection to read data sent from the server.
-        InputStream inputStream = conn.getInputStream();
-        InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+            // Get the InputStream from Connection to read data sent from the server.
+            InputStream inputStream = conn.getInputStream();
+            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
 
-        JsonObject jsonObject = new Gson().fromJson(inputStreamReader, JsonObject.class);
+            JsonObject jsonObject = new Gson().fromJson(inputStreamReader, JsonObject.class);
 
-        inputStreamReader.close();
+            inputStreamReader.close();
 
-        if (jsonObject.get("success").getAsBoolean()) {
-            // verification succeed
-            return;
+            return jsonObject.get("success").getAsBoolean();
+        } catch (Exception e) {
+            return false;
         }
-
-        throw new Exception("recaptcha verification failed: response is " + jsonObject);
     }
 
 }
