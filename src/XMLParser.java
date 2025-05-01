@@ -126,18 +126,127 @@ public class XMLParser extends DefaultHandler {
             }
         } else if (qName.equalsIgnoreCase("Cat")) {
             String spaceless = tempVal.trim();
+            // Handle inconsistent spacing.
             if (spaceless.isEmpty()) {
                 System.out.println("Invalid Element Value: Genre values should not be blank\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                return;
             } else if (!spaceless.equals(tempVal)) {
                 System.out.println("Invalid Element Value: Genre values should not have extraneous whitespace\nElement: <cat>\nValue: '" + tempVal + "'\n");
             }
             tempVal = spaceless;
-            if (tempVal.regionMatches(true, 0, "Dram", 0, 4)) {
+
+            // Handle all inconsistencies in spelling. I'd rather fix these than just leave the rows out.
+            if (tempVal.regionMatches(true, 0, "Dram", 0, 4) || tempVal.equals("Draam")) {
                 if (!tempVal.equals("Dram")) {
+                    String[] parts = tempVal.split("[.\\s]");
+                    if (parts.length > 1) {
+                        System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    }
                     System.out.println("Invalid Element Value: The correct category name is 'Dram'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Dram";
-            } else if (tempVal.regionMatches(true, 0, "Susp", 0, 4)) {}
+            } else if (tempVal.regionMatches(true, 0, "Susp", 0, 4)) {
+                if (!tempVal.equals("Susp")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Susp'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Susp";
+            } else if (tempVal.regionMatches(true, 0, "Romt", 0, 4) || tempVal.equals("Ront")) {
+                if (!tempVal.equals("Romt")) {
+                    String[] parts = tempVal.split("[.\\s]");
+                    if (parts.length > 1) {
+                        System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    }
+                    System.out.println("Invalid Element Value: The correct category name is 'Romt'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Romt";
+            } else if (tempVal.regionMatches(true, 0, "Musc", 0, 4) || tempVal.equals("Muusc") || tempVal.equals("stage musical")) {
+                if (!tempVal.equals("Musc")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Musc'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Musc";
+            } else if (tempVal.regionMatches(true, 0, "Myst", 0, 4)) {
+                if (!tempVal.equals("Myst")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Myst'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Myst";
+            } else if (tempVal.regionMatches(true, 0, "Comd", 0, 4) || tempVal.equals("Cond")) {
+                if (!tempVal.equals("Comd")) {
+                    String[] parts = tempVal.split("[.\\s]");
+                    if (parts.length > 1) {
+                        System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    }
+                    System.out.println("Invalid Element Value: The correct category name is 'Comd'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Comd";
+            } else if (tempVal.regionMatches(true, 0, "Docu", 0, 4) || tempVal.equals("Ducu") || tempVal.equals("Dicu") || tempVal.equals("Duco")) {
+                if (!tempVal.equals("Docu")) {
+                    String[] parts = tempVal.split("[.\\s]");
+                    if (parts.length > 1) {
+                        System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    }
+                    System.out.println("Invalid Element Value: The correct category name is 'Docu'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Docu";
+            } else if (tempVal.regionMatches(true, 0, "Advt", 0, 4) || tempVal.equals("Adctx") || tempVal.equals("Adct")) {
+                if (!tempVal.equals("Advt")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Advt'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Advt";
+            } else if (tempVal.regionMatches(true, 0, "Actn", 0, 4) || tempVal.equals("Axtn") || tempVal.equals("Act")) {
+                if (!tempVal.equals("Actn")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Actn'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Actn";
+            } else if (tempVal.regionMatches(true, 0, "West", 0, 4)) {
+                if (!tempVal.equals("West")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Actn'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "West";
+            } else if (tempVal.regionMatches(true, 0, "Fant", 0, 4)) {
+                if (!tempVal.equals("Fant")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Fant'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Fant";
+            } else if (tempVal.regionMatches(true, 0, "ScFi", 0, 4) || tempVal.equals("SciF") || tempVal.equals("S.F.") || tempVal.equals("SxFi")) {
+                if (!tempVal.equals("ScFi")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'ScFi'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "ScFi";
+            } else if (tempVal.regionMatches(true, 0, "Horr", 0, 4) || tempVal.equals("Hor")) {
+                if (!tempVal.equals("Horr")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Horr'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Horr";
+            } else if (tempVal.regionMatches(true, 0, "BioP", 0, 4) || tempVal.equals("BioG") || tempVal.equals("Bio") || tempVal.equals("BioB")) {
+                if (!tempVal.equals("BioP")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'BioP'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "BioP";
+            } else if (tempVal.regionMatches(true, 0, "CnR", 0, 3) || tempVal.equals("CmR")) {
+                if (!tempVal.equals("CnR")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'CnR'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "CnR";
+            } else if (tempVal.regionMatches(true, 0, "Surl", 0, 4) || tempVal.equals("Surr") || tempVal.equals("surreal")) {
+                if (!tempVal.equals("Surl")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Surl'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Surl";
+            } else if (tempVal.regionMatches(true, 0, "Noir", 0, 4)) {
+                if (!tempVal.equals("Noir")) {
+                    String[] parts = tempVal.split("[.\\s]");
+                    if (parts.length > 1) {
+                        System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    }
+                    System.out.println("Invalid Element Value: The correct category name is 'Noir'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Noir";
+            } else if (tempVal.regionMatches(true, 0, "Disa", 0, 4) || tempVal.equals("Dist")) {
+                if (!tempVal.equals("Disa")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Disa'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Disa";
+            }
 
             if (genreToId.get(tempVal) == null) {
                 inserter.insertGenre(genreToId, tempVal);
