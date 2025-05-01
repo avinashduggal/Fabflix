@@ -6,6 +6,7 @@ public class Movie {
     private String title;
     private int year;
     private String director;
+    // private double rating;
 
     // Placeholders. A check will be performed to make sure these placeholders do not exist before we insert.
     public Movie(){
@@ -13,13 +14,7 @@ public class Movie {
         this.title = ".";
         this.year = -1;
         this.director = ".";
-    }
-
-    public Movie(String id, String title, int year, String director) {
-        this.id = id;
-        this.title = title;
-        this.year = year;
-        this.director = director;
+        // this.rating = -1;
     }
 
     public String getId() {
@@ -54,6 +49,13 @@ public class Movie {
         this.director = director;
     }
 
+//    public double getRating() {
+//        return rating;
+//    }
+//
+//    public void setRating(double rating) {
+//        this.rating = rating;
+//    }
 
     public String toString() {
         StringBuffer sb = new StringBuffer();
@@ -65,7 +67,8 @@ public class Movie {
         sb.append("Year:" + getYear());
         sb.append(", ");
         sb.append("Director:" + getDirector());
-        sb.append(".");
+//        sb.append(", ");
+//        sb.append("Rating:" + getRating());
 
         return sb.toString();
     }

@@ -20,15 +20,20 @@ public class XMLParser extends DefaultHandler {
     private Movie tempMovie;
     private String tempDirector;
     private boolean inDirector;
+    private final XMLMovieInsert inserter;
 
     public XMLParser() {
         myMovies = new ArrayList<>();
         badMovies = new ArrayList<>();
+        inserter = new XMLMovieInsert();
     }
 
     public void runExample() {
         parseDocument();
-        printData();
+        inserter.addMovies(myMovies);
+        myMovies.clear();
+
+        // TEMPORARY. These movies have no year. I don't know what to do with them yet.
         Iterator<Movie> it = badMovies.iterator();
         while (it.hasNext()) {
             System.out.println(it.next().toString());
@@ -98,7 +103,7 @@ public class XMLParser extends DefaultHandler {
             tempMovie.setId(tempVal);
         } else if (qName.equalsIgnoreCase("filmed")) {
             tempMovie.setId(tempVal);
-            // Schema inconsistency: Movie IDsshould be reported in <fid> and not <filmed>
+            // Schema inconsistency: Movie IDs should be reported in <fid> and not <filmed>
             System.out.println("Incorrect Element Name: Director names should be specified in <fid>\nElement: <filmed>\nValue: '" + tempVal + "'\n");
         } else if (qName.equalsIgnoreCase("t")) {
             tempMovie.setTitle(tempVal);
@@ -116,9 +121,15 @@ public class XMLParser extends DefaultHandler {
                 System.out.println("Invalid Element Value: Non-numerical year values should be reported in <errors> and not <year>\nElement: <year>\nValue: '" + tempVal + "'\n");
             }
         } else if (qName.equalsIgnoreCase("Film")) {
-            myMovies.add(tempMovie);
             if (tempMovie.getId().equals(".") || tempMovie.getTitle().equals(".") || tempMovie.getYear() == -1 || tempMovie.getDirector().equals(".")) {
                 badMovies.add(tempMovie);
+            } else {
+                myMovies.add(tempMovie);
+                // Batch insert 75 movies at a time.
+                if (myMovies.size() == 75) {
+                    inserter.addMovies(myMovies);
+                    myMovies.clear();
+                }
             }
         }
     }
