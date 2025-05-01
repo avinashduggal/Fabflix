@@ -1,4 +1,4 @@
-
+import java.util.ArrayList;
 
 public class Movie {
 
@@ -6,6 +6,7 @@ public class Movie {
     private String title;
     private int year;
     private String director;
+    private ArrayList<Integer> genreIds;
     // private double rating;
 
     // Placeholders. A check will be performed to make sure these placeholders do not exist before we insert.
@@ -14,6 +15,7 @@ public class Movie {
         this.title = ".";
         this.year = -1;
         this.director = ".";
+        this.genreIds = new ArrayList<>();
         // this.rating = -1;
     }
 
@@ -49,6 +51,14 @@ public class Movie {
         this.director = director;
     }
 
+    public ArrayList<Integer> getGenres() {
+        return genreIds;
+    }
+
+    public void addGenre(Integer genre) {
+        genreIds.add(genre);
+    }
+
 //    public double getRating() {
 //        return rating;
 //    }
@@ -67,6 +77,8 @@ public class Movie {
         sb.append("Year:" + getYear());
         sb.append(", ");
         sb.append("Director:" + getDirector());
+        sb.append(", ");
+        sb.append("Genres:" + getGenres());
 //        sb.append(", ");
 //        sb.append("Rating:" + getRating());
 

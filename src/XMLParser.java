@@ -1,6 +1,7 @@
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 
@@ -14,30 +15,33 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 public class XMLParser extends DefaultHandler {
-
     List<Movie> myMovies, badMovies;
     private String tempVal;
     private Movie tempMovie;
     private String tempDirector;
     private boolean inDirector;
-    private final XMLMovieInsert inserter;
+    private final ParserInserter inserter;
+    private HashMap<String, Integer> genreToId;
 
     public XMLParser() {
         myMovies = new ArrayList<>();
         badMovies = new ArrayList<>();
-        inserter = new XMLMovieInsert();
+        inserter = new ParserInserter();
+        genreToId = new HashMap<>();
+        inserter.fillGenres(genreToId);
     }
 
     public void runExample() {
         parseDocument();
+        System.out.println(genreToId);
         inserter.addMovies(myMovies);
         myMovies.clear();
 
         // TEMPORARY. These movies have no year. I don't know what to do with them yet.
-        Iterator<Movie> it = badMovies.iterator();
-        while (it.hasNext()) {
-            System.out.println(it.next().toString());
-        }
+//        Iterator<Movie> it = badMovies.iterator();
+//        while (it.hasNext()) {
+//            System.out.println(it.next().toString());
+//        }
     }
 
     private void parseDocument() {
@@ -109,7 +113,7 @@ public class XMLParser extends DefaultHandler {
             tempMovie.setTitle(tempVal);
         } else if (qName.equalsIgnoreCase("Year")) {
             try {
-                String spaceless = tempVal.replaceAll("\\s", "");
+                String spaceless = tempVal.trim();
                 if (spaceless.equals(tempVal))
                     tempMovie.setYear(Integer.parseInt(tempVal));
                 else {
@@ -120,12 +124,30 @@ public class XMLParser extends DefaultHandler {
                 // Schema inconsistency: Non-numerical years should have a blank year and be reported in <errors> instead.
                 System.out.println("Invalid Element Value: Non-numerical year values should be reported in <errors> and not <year>\nElement: <year>\nValue: '" + tempVal + "'\n");
             }
+        } else if (qName.equalsIgnoreCase("Cat")) {
+            String spaceless = tempVal.trim();
+            if (spaceless.isEmpty()) {
+                System.out.println("Invalid Element Value: Genre values should not be blank\nElement: <cat>\nValue: '" + tempVal + "'\n");
+            } else if (!spaceless.equals(tempVal)) {
+                System.out.println("Invalid Element Value: Genre values should not have extraneous whitespace\nElement: <cat>\nValue: '" + tempVal + "'\n");
+            }
+            tempVal = spaceless;
+            if (tempVal.regionMatches(true, 0, "Dram", 0, 4)) {
+                if (!tempVal.equals("Dram")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Dram'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Dram";
+            } else if (tempVal.regionMatches(true, 0, "Susp", 0, 4)) {}
+
+            if (genreToId.get(tempVal) == null) {
+                inserter.insertGenre(genreToId, tempVal);
+                tempMovie.addGenre(genreToId.get(tempVal));
+            }
         } else if (qName.equalsIgnoreCase("Film")) {
             if (tempMovie.getId().equals(".") || tempMovie.getTitle().equals(".") || tempMovie.getYear() == -1 || tempMovie.getDirector().equals(".")) {
                 badMovies.add(tempMovie);
             } else {
                 myMovies.add(tempMovie);
-                // Batch insert 75 movies at a time.
                 if (myMovies.size() == 75) {
                     inserter.addMovies(myMovies);
                     myMovies.clear();
