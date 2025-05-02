@@ -8,6 +8,7 @@ public class ParserInserter implements AutoCloseable {
     private String insertMoviesQuery = "INSERT IGNORE INTO movies (id, title, year, director) VALUES (?, ?, ?, ?)";
     private String findGenresQuery = "SELECT id, name FROM genres";
     private String insertGenreQuery = "INSERT IGNORE INTO genres (name) VALUES (?);";
+    private String insertGenresInMoviesQuery = "INSERT IGNORE INTO genres_in_movies (genreId, movieId) VALUES (?, ?);";
     Connection connection;
 
     public ParserInserter() {
@@ -48,16 +49,23 @@ public class ParserInserter implements AutoCloseable {
 
     // Adds a batch of 75 movies.
     public void addMovies(List<Movie> movies) {
-        try (PreparedStatement preparedStatement = connection.prepareStatement(insertMoviesQuery)) {
+        try (PreparedStatement movieQuery = connection.prepareStatement(insertMoviesQuery);
+             PreparedStatement genresInMoviesQuery = connection.prepareStatement(insertGenresInMoviesQuery)) {
             for (Movie movie : movies) {
-                preparedStatement.setString(1, movie.getId());
-                preparedStatement.setString(2, movie.getTitle());
-                preparedStatement.setInt(3, movie.getYear());
-                preparedStatement.setString(4, movie.getDirector());
-                preparedStatement.addBatch();
+                movieQuery.setString(1, movie.getId());
+                movieQuery.setString(2, movie.getTitle());
+                movieQuery.setInt(3, movie.getYear());
+                movieQuery.setString(4, movie.getDirector());
+                movieQuery.addBatch();
+                genresInMoviesQuery.setString(2, movie.getId());
+                for (Integer id : movie.getGenres()) {
+                    genresInMoviesQuery.setInt(1, id);
+                    genresInMoviesQuery.addBatch();
+                }
             }
 
-            preparedStatement.executeBatch();
+            movieQuery.executeBatch();
+            genresInMoviesQuery.executeBatch();
             connection.commit();
         } catch (Exception e) {
             e.printStackTrace();

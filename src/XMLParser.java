@@ -104,6 +104,10 @@ public class XMLParser extends DefaultHandler {
             // Schema inconsistency: Director names in the <director> element should be reported in <dirname> and not <dirn>
             System.out.println("Incorrect Element Name: Director names should be specified in <dirname>\nElement: <dirn>\nValue: '" + tempVal + "'\n");
         } else if (qName.equalsIgnoreCase("fid")) {
+            if (tempVal.trim().isEmpty()) {
+                System.out.println("Invalid Element Value: Film ID cannot be blank\nElement: <fid>\nValue: '" + tempVal + "'\n");
+                return;
+            }
             tempMovie.setId(tempVal);
         } else if (qName.equalsIgnoreCase("filmed")) {
             tempMovie.setId(tempVal);
@@ -141,8 +145,9 @@ public class XMLParser extends DefaultHandler {
                     String[] parts = tempVal.split("[.\\s]");
                     if (parts.length > 1) {
                         System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    } else {
+                        System.out.println("Invalid Element Value: The correct category name is 'Dram'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                     }
-                    System.out.println("Invalid Element Value: The correct category name is 'Dram'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Dram";
             } else if (tempVal.regionMatches(true, 0, "Susp", 0, 4)) {
@@ -155,8 +160,9 @@ public class XMLParser extends DefaultHandler {
                     String[] parts = tempVal.split("[.\\s]");
                     if (parts.length > 1) {
                         System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    } else {
+                        System.out.println("Invalid Element Value: The correct category name is 'Romt'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                     }
-                    System.out.println("Invalid Element Value: The correct category name is 'Romt'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Romt";
             } else if (tempVal.regionMatches(true, 0, "Musc", 0, 4) || tempVal.equals("Muusc") || tempVal.equals("stage musical")) {
@@ -174,8 +180,9 @@ public class XMLParser extends DefaultHandler {
                     String[] parts = tempVal.split("[.\\s]");
                     if (parts.length > 1) {
                         System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    } else {
+                        System.out.println("Invalid Element Value: The correct category name is 'Comd'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                     }
-                    System.out.println("Invalid Element Value: The correct category name is 'Comd'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Comd";
             } else if (tempVal.regionMatches(true, 0, "Docu", 0, 4) || tempVal.equals("Ducu") || tempVal.equals("Dicu") || tempVal.equals("Duco")) {
@@ -183,8 +190,9 @@ public class XMLParser extends DefaultHandler {
                     String[] parts = tempVal.split("[.\\s]");
                     if (parts.length > 1) {
                         System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    } else {
+                        System.out.println("Invalid Element Value: The correct category name is 'Docu'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                     }
-                    System.out.println("Invalid Element Value: The correct category name is 'Docu'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Docu";
             } else if (tempVal.regionMatches(true, 0, "Advt", 0, 4) || tempVal.equals("Adctx") || tempVal.equals("Adct")) {
@@ -237,8 +245,9 @@ public class XMLParser extends DefaultHandler {
                     String[] parts = tempVal.split("[.\\s]");
                     if (parts.length > 1) {
                         System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    } else {
+                        System.out.println("Invalid Element Value: The correct category name is 'Noir'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                     }
-                    System.out.println("Invalid Element Value: The correct category name is 'Noir'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Noir";
             } else if (tempVal.regionMatches(true, 0, "Disa", 0, 4) || tempVal.equals("Dist")) {
@@ -261,8 +270,9 @@ public class XMLParser extends DefaultHandler {
                     String[] parts = tempVal.split("[.\\s]");
                     if (parts.length > 1) {
                         System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    } else {
+                        System.out.println("Invalid Element Value: The correct category name is 'Psyc'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                     }
-                    System.out.println("Invalid Element Value: The correct category name is 'Psyc'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Psyc";
             } else if (tempVal.length() > 4) {
@@ -285,8 +295,8 @@ public class XMLParser extends DefaultHandler {
 
             if (genreToId.get(tempVal) == null) {
                 inserter.insertGenre(genreToId, tempVal);
-                tempMovie.addGenre(genreToId.get(tempVal));
             }
+            tempMovie.addGenre(genreToId.get(tempVal));
         } else if (qName.equalsIgnoreCase("Film")) {
             if (tempMovie.getId().equals(".") || tempMovie.getTitle().equals(".") || tempMovie.getYear() == -1 || tempMovie.getDirector().equals(".")) {
                 badMovies.add(tempMovie);
