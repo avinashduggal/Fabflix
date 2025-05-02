@@ -70,15 +70,15 @@ public class Movie {
     public String toString() {
         StringBuffer sb = new StringBuffer();
         sb.append("Movie Details - ");
-        sb.append("ID:" + getId());
+        sb.append("ID: " + (!getId().equals(".") ? getId() : "NULL"));
         sb.append(", ");
-        sb.append("Title:" + getTitle());
+        sb.append("Title: " + (!getTitle().equals(".") ? getTitle() : "NULL"));
         sb.append(", ");
-        sb.append("Year:" + getYear());
+        sb.append("Year: " + (getYear() != -1 ? getYear() : "NULL"));
         sb.append(", ");
-        sb.append("Director:" + getDirector());
+        sb.append("Director: " + (!getDirector().equals(".") ? getDirector() : "NULL"));
         sb.append(", ");
-        sb.append("Genres:" + getGenres());
+        sb.append("Genre IDs: " + getGenres());
 //        sb.append(", ");
 //        sb.append("Rating:" + getRating());
 

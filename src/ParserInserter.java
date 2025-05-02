@@ -47,7 +47,6 @@ public class ParserInserter implements AutoCloseable {
         }
     }
 
-    // Adds a batch of 75 movies.
     public void addMovies(List<Movie> movies) {
         try (PreparedStatement movieQuery = connection.prepareStatement(insertMoviesQuery);
              PreparedStatement genresInMoviesQuery = connection.prepareStatement(insertGenresInMoviesQuery)) {
