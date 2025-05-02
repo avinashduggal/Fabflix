@@ -136,7 +136,7 @@ public class XMLParser extends DefaultHandler {
             tempVal = spaceless;
 
             // Handle all inconsistencies in spelling. I'd rather fix these than just leave the rows out.
-            if (tempVal.regionMatches(true, 0, "Dram", 0, 4) || tempVal.equals("Draam")) {
+            if (tempVal.regionMatches(true, 0, "Dram", 0, 4) || tempVal.equals("Draam") || tempVal.equals("ram")) {
                 if (!tempVal.equals("Dram")) {
                     String[] parts = tempVal.split("[.\\s]");
                     if (parts.length > 1) {
@@ -192,7 +192,7 @@ public class XMLParser extends DefaultHandler {
                     System.out.println("Invalid Element Value: The correct category name is 'Advt'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Advt";
-            } else if (tempVal.regionMatches(true, 0, "Actn", 0, 4) || tempVal.equals("Axtn") || tempVal.equals("Act")) {
+            } else if (tempVal.regionMatches(true, 0, "Actn", 0, 4) || tempVal.equals("Axtn") || tempVal.equals("Act") || tempVal.equals("Sctn") || tempVal.equals("Viol")) {
                 if (!tempVal.equals("Actn")) {
                     System.out.println("Invalid Element Value: The correct category name is 'Actn'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
@@ -246,6 +246,41 @@ public class XMLParser extends DefaultHandler {
                     System.out.println("Invalid Element Value: The correct category name is 'Disa'\nElement: <cat>\nValue: '" + tempVal + "'\n");
                 }
                 tempVal = "Disa";
+            } else if (tempVal.regionMatches(true, 0, "Porn", 0, 4) || tempVal.equals("Porb")) {
+                if (!tempVal.equals("Porn")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'Porn'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Porn";
+            } else if (tempVal.regionMatches(true, 0, "AvGa", 0, 4) || tempVal.equals("Avant Garde") || tempVal.equals("Art Video")) {
+                if (!tempVal.equals("AvGa")) {
+                    System.out.println("Invalid Element Value: The correct category name is 'AvGa'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "AvGa";
+            } else if (tempVal.regionMatches(true, 0, "Psyc", 0, 4)) {
+                if (!tempVal.equals("Psyc")) {
+                    String[] parts = tempVal.split("[.\\s]");
+                    if (parts.length > 1) {
+                        System.out.println("Invalid Element Value: Multiple categories should be specified in different <cat> tags\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                    }
+                    System.out.println("Invalid Element Value: The correct category name is 'Psyc'\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                }
+                tempVal = "Psyc";
+            } else if (tempVal.length() > 4) {
+                System.out.println("Invalid Element Value: Categories should be at most 4 characters\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                if (tempVal.equals("sports")) {
+                    tempVal = "Sports";
+                } else if (tempVal.equals("anti-Dram")) {
+                    tempVal = "Anti-Dram";
+                } else if (tempVal.equals("verite")) {
+                    tempVal = "Verite";
+                } else if (!(tempVal.equals("Kinky") || tempVal.equals("Allegory") || tempVal.equals("TVmini") || tempVal.equals("Weird"))) {
+                    return;
+                }
+            } else if (tempVal.equals("H") || tempVal.equals("txx") || tempVal.equals("H**") || tempVal.equals("H0") || tempVal.equals("CA")) {
+                System.out.println("Invalid Element Value: Unrecognized Genre Name\nElement: <cat>\nValue: '" + tempVal + "'\n");
+                return;
+            } else if (tempVal.equalsIgnoreCase("Ctxx")) {
+                return;
             }
 
             if (genreToId.get(tempVal) == null) {
