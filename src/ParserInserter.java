@@ -5,10 +5,12 @@ import java.util.List;
 
 public class ParserInserter implements AutoCloseable {
 
-    private String insertMoviesQuery = "INSERT IGNORE INTO movies (id, title, year, director) VALUES (?, ?, ?, ?)";
-    private String findGenresQuery = "SELECT id, name FROM genres";
-    private String insertGenreQuery = "INSERT IGNORE INTO genres (name) VALUES (?);";
-    private String insertGenresInMoviesQuery = "INSERT IGNORE INTO genres_in_movies (genreId, movieId) VALUES (?, ?);";
+    private final String insertMoviesQuery = "INSERT IGNORE INTO movies (id, title, year, director) VALUES (?, ?, ?, ?)";
+    private final String findGenresQuery = "SELECT id, name FROM genres";
+    private final String insertGenreQuery = "INSERT IGNORE INTO genres (name) VALUES (?);";
+    private final String insertGenresInMoviesQuery = "INSERT IGNORE INTO genres_in_movies (genreId, movieId) VALUES (?, ?);";
+    private final String checkDuplicateStarsQuery = "SELECT COUNT(*) FROM stars WHERE name = ?";
+    private final String insertStarsQuery = "INSERT IGNORE INTO stars (id, name, birthYear) VALUES (?, ?, ?);";
     Connection connection;
 
     public ParserInserter() {
@@ -65,6 +67,32 @@ public class ParserInserter implements AutoCloseable {
 
             movieQuery.executeBatch();
             genresInMoviesQuery.executeBatch();
+            connection.commit();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void addStars(List<Star> stars) {
+        try (PreparedStatement check = connection.prepareStatement(checkDuplicateStarsQuery);
+             PreparedStatement starsQuery = connection.prepareStatement(insertStarsQuery)) {
+            for (Star star : stars) {
+                check.setString(1, star.getName());
+                try (ResultSet rs = check.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) == 0) {
+                        starsQuery.setString(1, star.getId());
+                        starsQuery.setString(2, star.getName());
+                        if (star.getDob() == -1) {
+                            starsQuery.setNull(3, Types.INTEGER);
+                        } else {
+                            starsQuery.setInt(3, star.getDob());
+                        }
+                        starsQuery.addBatch();
+                    }
+                }
+            }
+
+            starsQuery.executeBatch();
             connection.commit();
         } catch (Exception e) {
             e.printStackTrace();
