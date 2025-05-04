@@ -130,9 +130,4 @@ public class CastsParser extends DefaultHandler {
             badStarInMovie = false;
         }
     }
-
-    public static void main(String[] args) {
-        CastsParser myParser = new CastsParser();
-        myParser.run();
-    }
 }

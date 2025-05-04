@@ -102,9 +102,4 @@ public class ActorsParser extends DefaultHandler {
             badStar = false;
         }
     }
-
-    public static void main(String[] args) {
-        ActorsParser myParser = new ActorsParser();
-        myParser.run();
-    }
 }

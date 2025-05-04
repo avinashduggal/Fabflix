@@ -358,9 +358,4 @@ public class MainsParser extends DefaultHandler {
             badMovie = false;
         }
     }
-
-    public static void main(String[] args) {
-        MainsParser myParser = new MainsParser();
-        myParser.run();
-    }
 }
