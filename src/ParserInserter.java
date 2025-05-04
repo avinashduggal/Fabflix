@@ -11,6 +11,8 @@ public class ParserInserter implements AutoCloseable {
     private final String insertGenresInMoviesQuery = "INSERT IGNORE INTO genres_in_movies (genreId, movieId) VALUES (?, ?);";
     private final String checkDuplicateStarsQuery = "SELECT COUNT(*) FROM stars WHERE name = ?";
     private final String insertStarsQuery = "INSERT IGNORE INTO stars (id, name, birthYear) VALUES (?, ?, ?);";
+    private final String findStarIdQuery = "SELECT id FROM stars WHERE name = ?";
+    private final String insertStarsInMoviesQuery = "INSERT IGNORE INTO stars_in_movies (starId, movieId) VALUES (?, ?);";
     Connection connection;
 
     public ParserInserter() {
@@ -93,6 +95,41 @@ public class ParserInserter implements AutoCloseable {
             }
 
             starsQuery.executeBatch();
+            connection.commit();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void addStarsInMovies(List<StarInMovie> starInMovies) {
+        try (PreparedStatement findStar = connection.prepareStatement(findStarIdQuery);
+             PreparedStatement starsInMoviesQuery = connection.prepareStatement(insertStarsInMoviesQuery);
+             PreparedStatement insertStars = connection.prepareStatement(insertStarsQuery)) {
+            for (StarInMovie sim : starInMovies) {
+                findStar.setString(1, sim.getName());
+                try (ResultSet rs = findStar.executeQuery()) {
+                    String starId;
+                    // If this star is in the database, insert them into stars_in_movies.
+                    if (rs.next()) {
+                        starId = rs.getString("id");
+                    }
+                    // Otherwise, insert into stars first (with no birthYear).
+                    else {
+                        starId = Star.generateId(sim.getName());
+                        insertStars.setString(1, starId);
+                        insertStars.setString(2, sim.getName());
+                        insertStars.setNull(3, Types.INTEGER);
+                        insertStars.addBatch();
+                    }
+                    // Then, insert into stars_in_movies.
+                    starsInMoviesQuery.setString(1, starId);
+                    starsInMoviesQuery.setString(2, sim.getMovieId());
+                    starsInMoviesQuery.addBatch();
+                }
+            }
+
+            insertStars.executeBatch();
+            starsInMoviesQuery.executeBatch();
             connection.commit();
         } catch (Exception e) {
             e.printStackTrace();

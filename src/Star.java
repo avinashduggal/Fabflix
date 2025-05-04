@@ -38,6 +38,20 @@ public class Star {
         }
     }
 
+    public static String generateId(String name) {
+        // Uses SHA-256 encoding to generate a (relatively) unique ID.
+        try {
+            MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = messageDigest.digest(name.getBytes(StandardCharsets.UTF_8));
+            BigInteger noHash = new BigInteger(1, hashBytes);
+            String hashStr = noHash.toString(16);
+            return hashStr.substring(0, 10);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public void setName(String name) {
         this.name = name;
         setId();

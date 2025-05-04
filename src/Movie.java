@@ -7,7 +7,6 @@ public class Movie {
     private int year;
     private String director;
     private ArrayList<Integer> genreIds;
-    // private double rating;
 
     // Placeholders. A check will be performed to make sure these placeholders do not exist before we insert.
     public Movie(){
@@ -16,7 +15,6 @@ public class Movie {
         this.year = -1;
         this.director = ".";
         this.genreIds = new ArrayList<>();
-        // this.rating = -1;
     }
 
     public String getId() {
@@ -58,14 +56,6 @@ public class Movie {
     public void addGenre(Integer genre) {
         genreIds.add(genre);
     }
-
-//    public double getRating() {
-//        return rating;
-//    }
-//
-//    public void setRating(double rating) {
-//        this.rating = rating;
-//    }
 
     public String toString() {
         return "Movie Details - " +
