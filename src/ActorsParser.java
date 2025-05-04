@@ -1,6 +1,5 @@
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -45,16 +44,6 @@ public class ActorsParser extends DefaultHandler {
         }
     }
 
-    private void printData() {
-        System.out.println("No of Stars '" + myStars.size() + "'.");
-
-        Iterator<Star> it = myStars.iterator();
-        while (it.hasNext()) {
-            System.out.println(it.next().toString());
-        }
-    }
-
-    //Event Handlers
     public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
         tempVal = "";
         if (qName.equalsIgnoreCase("Actor")) {

@@ -63,7 +63,6 @@ public class MainsParser extends DefaultHandler {
         }
     }
 
-    //Event Handlers
     public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
         tempVal = "";
         if (qName.equalsIgnoreCase("DirectorFilms")) {
