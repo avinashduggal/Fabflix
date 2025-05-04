@@ -67,3 +67,17 @@ actors63.xml:
 
 - Problem: Director names were not their full names.
 - Solution: Ignored. There is no feasible way of fixing this.
+
+casts124.xml
+- Problem: Some stars were not in the database even after parsing actors63.xml.
+- Solution: Add them into the database, then continue to insert them into stars_in_movies.
+
+- Problem: Some stars' names were spelled wrong.
+- Solution: Fix the spelling, but only for popular movies (frequently seen actors). This is a reasonable tradeoff.
+    - Examples: "CarrieAnne Moss" --> "Carrie-Anne Moss", "Hogo Weaving" --> "Hugo Weaving", "Alec Guiness" --> "Alec Guinness"
+
+- Problem: Some movies were not in the database even after parsing mains243.xml:
+- Solution: Ignored. Did not add information for these movies.
+
+- Problem: "sa", "s a", and "sr" are used to denote roles where the actor is unknown but the role played is significant.
+- Solution: Ignored. Did not add information for these in stars_in_movies.
