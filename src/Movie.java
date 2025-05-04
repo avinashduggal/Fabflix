@@ -68,20 +68,15 @@ public class Movie {
 //    }
 
     public String toString() {
-        StringBuffer sb = new StringBuffer();
-        sb.append("Movie Details - ");
-        sb.append("ID: " + (!getId().equals(".") ? getId() : "NULL"));
-        sb.append(", ");
-        sb.append("Title: " + (!getTitle().equals(".") ? getTitle() : "NULL"));
-        sb.append(", ");
-        sb.append("Year: " + (getYear() != -1 ? getYear() : "NULL"));
-        sb.append(", ");
-        sb.append("Director: " + (!getDirector().equals(".") ? getDirector() : "NULL"));
-        sb.append(", ");
-        sb.append("Genre IDs: " + getGenres());
-//        sb.append(", ");
-//        sb.append("Rating:" + getRating());
-
-        return sb.toString();
+        return "Movie Details - " +
+                "ID: " + (!getId().equals(".") ? getId() : "NULL") +
+                ", " +
+                "Title: " + (!getTitle().equals(".") ? getTitle() : "NULL") +
+                ", " +
+                "Year: " + (getYear() != -1 ? getYear() : "NULL") +
+                ", " +
+                "Director: " + (!getDirector().equals(".") ? getDirector() : "NULL") +
+                ", " +
+                "Genre IDs: " + getGenres();
     }
 }

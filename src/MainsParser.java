@@ -15,7 +15,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 public class MainsParser extends DefaultHandler {
-    List<Movie> myMovies, badMovies;
+    List<Movie> myMovies;
     private String tempVal;
     private Movie tempMovie;
     private String tempDirector;
@@ -26,7 +26,6 @@ public class MainsParser extends DefaultHandler {
 
     public MainsParser() {
         myMovies = new ArrayList<>();
-        badMovies = new ArrayList<>();
         inserter = new ParserInserter();
         genreToId = new HashMap<>();
         inserter.fillGenres(genreToId);
@@ -98,7 +97,13 @@ public class MainsParser extends DefaultHandler {
 
     public void endElement(String uri, String localName, String qName) throws SAXException {
         if (qName.equalsIgnoreCase("DirName")) {
-            tempDirector = tempVal;
+            if (tempVal.regionMatches(true, 0, "UnYear", 0, 6)) {
+                tempDirector = ".";
+                badMovie = true;
+                System.out.println("No director specified\nElement: <dirname>\nValue: '" + tempVal + "'");
+            } else {
+                tempDirector = tempVal;
+            }
         } else if (qName.equalsIgnoreCase("Director")) {
             inDirector = false;
         } else if (qName.equalsIgnoreCase("DirN") && inDirector) {
@@ -160,13 +165,13 @@ public class MainsParser extends DefaultHandler {
                         System.out.println("Invalid Element Value: The correct category name is 'Dram'\nElement: <cat>\nValue: '" + tempVal + "'");
                     }
                 }
-                tempVal = "Dram";
+                tempVal = "Drama";
             } else if (tempVal.regionMatches(true, 0, "Susp", 0, 4)) {
                 if (!tempVal.equals("Susp")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Susp'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Susp";
+                tempVal = "Suspense";
             } else if (tempVal.regionMatches(true, 0, "Romt", 0, 4) || tempVal.equals("Ront")) {
                 if (!tempVal.equals("Romt")) {
                     badMovie = true;
@@ -177,19 +182,19 @@ public class MainsParser extends DefaultHandler {
                         System.out.println("Invalid Element Value: The correct category name is 'Romt'\nElement: <cat>\nValue: '" + tempVal + "'");
                     }
                 }
-                tempVal = "Romt";
+                tempVal = "Romantic";
             } else if (tempVal.regionMatches(true, 0, "Musc", 0, 4) || tempVal.equals("Muusc") || tempVal.equals("stage musical")) {
                 if (!tempVal.equals("Musc")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Musc'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Musc";
+                tempVal = "Musical";
             } else if (tempVal.regionMatches(true, 0, "Myst", 0, 4)) {
                 if (!tempVal.equals("Myst")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Myst'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Myst";
+                tempVal = "Mystery";
             } else if (tempVal.regionMatches(true, 0, "Comd", 0, 4) || tempVal.equals("Cond")) {
                 if (!tempVal.equals("Comd")) {
                     badMovie = true;
@@ -200,7 +205,7 @@ public class MainsParser extends DefaultHandler {
                         System.out.println("Invalid Element Value: The correct category name is 'Comd'\nElement: <cat>\nValue: '" + tempVal + "'");
                     }
                 }
-                tempVal = "Comd";
+                tempVal = "Comedy";
             } else if (tempVal.regionMatches(true, 0, "Docu", 0, 4) || tempVal.equals("Ducu") || tempVal.equals("Dicu") || tempVal.equals("Duco")) {
                 if (!tempVal.equals("Docu")) {
                     badMovie = true;
@@ -211,60 +216,60 @@ public class MainsParser extends DefaultHandler {
                         System.out.println("Invalid Element Value: The correct category name is 'Docu'\nElement: <cat>\nValue: '" + tempVal + "'");
                     }
                 }
-                tempVal = "Docu";
+                tempVal = "Documentary";
             } else if (tempVal.regionMatches(true, 0, "Advt", 0, 4) || tempVal.equals("Adctx") || tempVal.equals("Adct")) {
                 if (!tempVal.equals("Advt")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Advt'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Advt";
+                tempVal = "Adventure";
             } else if (tempVal.regionMatches(true, 0, "Actn", 0, 4) || tempVal.equals("Axtn") || tempVal.equals("Act") || tempVal.equals("Sctn") || tempVal.equals("Viol")) {
                 if (!tempVal.equals("Actn")) {
                     System.out.println("Invalid Element Value: The correct category name is 'Actn'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Actn";
+                tempVal = "Action";
             } else if (tempVal.regionMatches(true, 0, "West", 0, 4)) {
                 if (!tempVal.equals("West")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Actn'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "West";
+                tempVal = "Western";
             } else if (tempVal.regionMatches(true, 0, "Fant", 0, 4)) {
                 if (!tempVal.equals("Fant")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Fant'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Fant";
+                tempVal = "Fantasy";
             } else if (tempVal.regionMatches(true, 0, "ScFi", 0, 4) || tempVal.equals("SciF") || tempVal.equals("S.F.") || tempVal.equals("SxFi")) {
                 if (!tempVal.equals("ScFi")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'ScFi'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "ScFi";
+                tempVal = "Sci-Fi";
             } else if (tempVal.regionMatches(true, 0, "Horr", 0, 4) || tempVal.equals("Hor")) {
                 if (!tempVal.equals("Horr")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Horr'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Horr";
+                tempVal = "Horror";
             } else if (tempVal.regionMatches(true, 0, "BioP", 0, 4) || tempVal.equals("BioG") || tempVal.equals("Bio") || tempVal.equals("BioB")) {
                 if (!tempVal.equals("BioP")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'BioP'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "BioP";
+                tempVal = "Biography";
             } else if (tempVal.regionMatches(true, 0, "CnR", 0, 3) || tempVal.equals("CmR")) {
                 if (!tempVal.equals("CnR")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'CnR'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "CnR";
+                tempVal = "Cops N' Robbers";
             } else if (tempVal.regionMatches(true, 0, "Surl", 0, 4) || tempVal.equals("Surr") || tempVal.equals("surreal")) {
                 if (!tempVal.equals("Surl")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Surl'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Surl";
+                tempVal = "Surreal";
             } else if (tempVal.regionMatches(true, 0, "Noir", 0, 4)) {
                 if (!tempVal.equals("Noir")) {
                     badMovie = true;
@@ -281,19 +286,19 @@ public class MainsParser extends DefaultHandler {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Disa'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Disa";
+                tempVal = "Disaster";
             } else if (tempVal.regionMatches(true, 0, "Porn", 0, 4) || tempVal.equals("Porb")) {
                 if (!tempVal.equals("Porn")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'Porn'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "Porn";
+                tempVal = "Adult";
             } else if (tempVal.regionMatches(true, 0, "AvGa", 0, 4) || tempVal.equals("Avant Garde") || tempVal.equals("Art Video")) {
                 if (!tempVal.equals("AvGa")) {
                     badMovie = true;
                     System.out.println("Invalid Element Value: The correct category name is 'AvGa'\nElement: <cat>\nValue: '" + tempVal + "'");
                 }
-                tempVal = "AvGa";
+                tempVal = "Avant Garde";
             } else if (tempVal.regionMatches(true, 0, "Psyc", 0, 4)) {
                 if (!tempVal.equals("Psyc")) {
                     badMovie = true;
@@ -304,20 +309,38 @@ public class MainsParser extends DefaultHandler {
                         System.out.println("Invalid Element Value: The correct category name is 'Psyc'\nElement: <cat>\nValue: '" + tempVal + "'");
                     }
                 }
-                tempVal = "Psyc";
+                tempVal = "Psychological";
+            } else if (tempVal.equals("Cart")) {
+                tempVal = "Animation";
+            } else if (tempVal.equals("Hist")) {
+                tempVal = "History";
+            } else if (tempVal.equals("Crim")) {
+                tempVal = "Crime";
+            } else if (tempVal.equals("Natu")) {
+                tempVal = "Nature";
+            } else if (tempVal.equals("Faml")) {
+                tempVal = "Family";
+            } else if (tempVal.equals("Expm")) {
+                tempVal = "Experimental";
+            } else if (tempVal.equals("Kinky")) {
+                tempVal = "Adult";
+            } else if (tempVal.equals("TVmini")) {
+                tempVal = "TV Miniseries";
+            } else if (tempVal.equals("Sati")) {
+                tempVal = "Satire";
             } else if (tempVal.length() > 4) {
                 System.out.println("Invalid Element Value: Categories should be at most 4 characters\nElement: <cat>\nValue: '" + tempVal + "'");
                 badMovie = true;
                 if (tempVal.equals("sports")) {
-                    tempVal = "Sports";
+                    tempVal = "Sport";
                 } else if (tempVal.equals("anti-Dram")) {
-                    tempVal = "Anti-Dram";
+                    tempVal = "Anti-Drama";
                 } else if (tempVal.equals("verite")) {
                     tempVal = "Verite";
-                } else if (!(tempVal.equals("Kinky") || tempVal.equals("Allegory") || tempVal.equals("TVmini") || tempVal.equals("Weird"))) {
+                } else if (!(tempVal.equals("Allegory") || tempVal.equals("Weird"))) {
                     return;
                 }
-            } else if (tempVal.equals("H") || tempVal.equals("txx") || tempVal.equals("H**") || tempVal.equals("H0") || tempVal.equals("CA")) {
+            } else if (tempVal.equals("H") || tempVal.equals("txx") || tempVal.equals("H**") || tempVal.equals("H0") || tempVal.equals("CA") || tempVal.equals("Homo") || tempVal.equals("UnDr")) {
                 System.out.println("Invalid Element Value: Unrecognized Genre Name\nElement: <cat>\nValue: '" + tempVal + "'");
                 badMovie = true;
                 return;
