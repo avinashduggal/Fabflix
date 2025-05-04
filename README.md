@@ -46,5 +46,24 @@ mains243.xml:
 - Solution: Identified when this occurred, extracted the director name, and inserted into the database regardless.
     - Examples: "T.Field", "Forster", "J.Scott"
 
+- Problem: Some movie titles and fids are blank.
+- Solution: Ignored. Movies with blank titles or fids were not inserted.
+ 
+actors63.xml:
+- Problem: Some stars already present in the database are listed here.
+- Solution: Only allow unique entries from this file, by name.
+    - Examples: John Howard, Tom Hanks
+ 
+- Problem: Some star entries had unknown birth years.
+- Solution: If birth year is unknown, treat it as NULL and still insert into the database.
+
+- Problem: Some years were formatted inconsistently.
+- Solution: Attempt to fix the formatting if possible, then insert into database.
+    - Examples: "[1]1905" --> "1905", "~1963" --> "1963", "1960+" --> "1960"
+
+- Problem: Stars had no unique identifier besides name and date of birth.
+- Solution: Encode their name using SHA-256 hashing, convert to hexadecimal, then truncate the result to 10 characters to create an ID.
+    - Examples: "Harry Houdini" --> "1013b47709", "Ray Middleton" --> "100a72b176"
+
 - Problem: Director names were not their full names.
 - Solution: Ignored. There is no feasible way of fixing this.
