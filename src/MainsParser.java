@@ -98,12 +98,11 @@ public class MainsParser extends DefaultHandler {
     public void endElement(String uri, String localName, String qName) throws SAXException {
         if (qName.equalsIgnoreCase("DirName")) {
             if (tempVal.regionMatches(true, 0, "UnYear", 0, 6)) {
-                tempDirector = ".";
                 badMovie = true;
                 System.out.println("No director specified\nElement: <dirname>\nValue: '" + tempVal + "'");
-            } else {
-                tempDirector = tempVal;
+                return;
             }
+            tempDirector = tempVal;
         } else if (qName.equalsIgnoreCase("Director")) {
             inDirector = false;
         } else if (qName.equalsIgnoreCase("DirN") && inDirector) {
@@ -124,6 +123,11 @@ public class MainsParser extends DefaultHandler {
             // Schema inconsistency: Movie IDs should be reported in <fid> and not <filmed>
             System.out.println("Incorrect Element Name: Director names should be specified in <fid>\nElement: <filmed>\nValue: '" + tempVal + "'");
         } else if (qName.equalsIgnoreCase("t")) {
+            if (tempVal.trim().isEmpty()) {
+                System.out.println("Invalid Element Value: Film Title cannot be blank\nElement: <t>\nValue: '" + tempVal + "'");
+                badMovie = true;
+                return;
+            }
             tempMovie.setTitle(tempVal);
         } else if (qName.equalsIgnoreCase("Year")) {
             try {
