@@ -1,10 +1,10 @@
 ﻿Project 3 README.md:
 
- 1. Demo Video URL:
+ **1. Demo Video URL:**
 
- 2. PreparedStatement usage:
+ **2. PreparedStatement usage:**
 
- 3. Parsing Optimization strategies used compared to Naive Approach:
+ **3. Parsing Optimization strategies used compared to Naive Approach:**
 
 NOTE: Optimizations were made as we went. We did not program a "completely naive" parser. Therefore, most timesave values are approximate. The following optimization strategies were implemented in our first version of the XML parser.
 
@@ -30,17 +30,18 @@ The following optimization strategies were implemented in our second version of 
 - Declaring the ParserInserter (which establishes the connection) in the main RunParser class, then passing this inserter into each smaller parser class. That is, each parser class file shares the same MySQL database connection. This means that the connection only needs to be opened and closed once, instead of three times.
     - Timesave compared to Naive/Version 1: 2 seconds.
 
- 4. Project 2 Contributions by each member:
+ **4. Project 2 Contributions by each member:**
 
 kuanga5 (Aaron Kuang)
 - Implemented ReCAPTCHA Verification -- Task 1
 - Switched to HTTPS -- Task 2
 - Encrypted Passwords -- Task 4
+- XML Parser, with inconsistency report and parsing time optimizations -- Task 6
 
 avinashd (Avinash Duggal)
 
 
- 5. Inconsistent XML data and how it was handled:
+ **5. Inconsistent XML data and how it was handled:**
 
 mains243.xml:
 - Problem: Genres are encoded with 4 letters, which is inconsistent with original dataset, which uses the full genre name.
