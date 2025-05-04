@@ -18,9 +18,9 @@ public class CastsParser extends DefaultHandler {
     private boolean badStarInMovie;
     private final ParserInserter inserter;
 
-    public CastsParser() {
+    public CastsParser(ParserInserter inserter) {
         myStarsInMovies = new ArrayList<>();
-        inserter = new ParserInserter();
+        this.inserter = inserter;
         badStarInMovie = false;
     }
 

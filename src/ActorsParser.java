@@ -18,10 +18,10 @@ public class ActorsParser extends DefaultHandler {
     private boolean badStar;
     private final ParserInserter inserter;
 
-    public ActorsParser() {
+    public ActorsParser(ParserInserter inserter) {
         myStars = new ArrayList<>();
-        inserter = new ParserInserter();
         badStar = false;
+        this.inserter = inserter;
     }
 
     public void run() {

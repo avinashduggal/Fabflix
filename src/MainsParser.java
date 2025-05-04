@@ -23,9 +23,9 @@ public class MainsParser extends DefaultHandler {
     private final ParserInserter inserter;
     private HashMap<String, Integer> genreToId;
 
-    public MainsParser() {
+    public MainsParser(ParserInserter inserter) {
         myMovies = new ArrayList<>();
-        inserter = new ParserInserter();
+        this.inserter = inserter;
         genreToId = new HashMap<>();
         inserter.fillGenres(genreToId);
         badMovie = false;
@@ -50,16 +50,6 @@ public class MainsParser extends DefaultHandler {
             pce.printStackTrace();
         } catch (IOException ie) {
             ie.printStackTrace();
-        }
-    }
-
-    private void printData() {
-
-        System.out.println("No of Movies '" + myMovies.size() + "'.");
-
-        Iterator<Movie> it = myMovies.iterator();
-        while (it.hasNext()) {
-            System.out.println(it.next().toString());
         }
     }
 
