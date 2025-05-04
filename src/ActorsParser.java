@@ -1,6 +1,5 @@
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 
@@ -30,24 +29,13 @@ public class ActorsParser extends DefaultHandler {
         parseDocument();
         inserter.addStars(myStars);
         myStars.clear();
-        // System.out.println(genreToId);
-//        inserter.addMovies(myStars);
-//        myStars.clear();
-        // printData();
     }
 
     private void parseDocument() {
-
-        //get a factory
         SAXParserFactory spf = SAXParserFactory.newInstance();
         try {
-
-            //get a new instance of parser
             SAXParser sp = spf.newSAXParser();
-
-            //parse the file and also register this class for call backs
             sp.parse("actors63.xml", this);
-
         } catch (SAXException se) {
             se.printStackTrace();
         } catch (ParserConfigurationException pce) {

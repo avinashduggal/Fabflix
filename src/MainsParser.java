@@ -1,4 +1,3 @@
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,27 +33,15 @@ public class MainsParser extends DefaultHandler {
 
     public void run() {
         parseDocument();
-        // System.out.println(genreToId);
         inserter.addMovies(myMovies);
         myMovies.clear();
-
-        // TEMPORARY. These movies have no year. I don't know what to do with them yet.
-//        Iterator<Movie> it = badMovies.iterator();
-//        while (it.hasNext()) {
-//            System.out.println(it.next().toString());
-//        }
     }
 
     private void parseDocument() {
 
-        //get a factory
         SAXParserFactory spf = SAXParserFactory.newInstance();
         try {
-
-            //get a new instance of parser
             SAXParser sp = spf.newSAXParser();
-
-            //parse the file and also register this class for call backs
             sp.parse("mains243.xml", this);
 
         } catch (SAXException se) {
