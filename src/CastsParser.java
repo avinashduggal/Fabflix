@@ -64,12 +64,54 @@ public class CastsParser extends DefaultHandler {
             if (!spaceless.equals(tempVal)) {
                 badStarInMovie = true;
                 System.out.println("Invalid Element Value: Star name values should not have extraneous whitespace\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = spaceless;
             } else if (spaceless.equals("s a") || spaceless.equals("sa") || spaceless.equals("sr")) {
                 badStarInMovie = true;
                 System.out.println("Invalid Element Value: No star name provided\nElement: <a>\nValue: '" + tempVal + "'");
                 return;
             }
-            tempStarInMovie.setName(spaceless);
+            // Fixing incorrect star names for popular movies.
+            else if (tempVal.equals("Hogo Weaving")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Hugo Weaving";
+            }
+            else if (tempVal.equals("CarrieAnne Moss")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Carrie-Anne Moss";
+            }
+            else if (tempVal.equals("Laurence Fishburn")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Laurence Fishburne";
+            }
+            else if (tempVal.equals("Laurence Oliver")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Laurence Olivier";
+            }
+            else if (tempVal.equals("Alec Guiness")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Alec Guinness";
+            }
+            else if (tempVal.equals("Jon Voigt")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Jon Voight";
+            }
+            else if (tempVal.equals("Kristin ScottThomas") || tempVal.equals("Kristen Scott Thomas")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Kristin Scott Thomas";
+            }
+            else if (tempVal.equals("Emmanuelle Beart")) {
+                badStarInMovie = true;
+                System.out.println("Invalid Element Value: Incorrect star name\nElement: <a>\nValue: '" + tempVal + "'");
+                tempVal = "Emmanuelle B├â┬®art";
+            }
+            tempStarInMovie.setName(tempVal);
         } else if (qName.equalsIgnoreCase("f")) {
             tempStarInMovie.setMovieId(tempVal);
         } else if (qName.equalsIgnoreCase("m")) {
