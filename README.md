@@ -4,7 +4,31 @@
 
  2. PreparedStatement usage:
 
- 3. Optimization strategies used:
+ 3. Parsing Optimization strategies used compared to Naive Approach:
+
+NOTE: Optimizations were made as we went. We did not program a "completely naive" parser. Therefore, most timesave values are approximate. The following optimization strategies were implemented in our first version of the XML parser.
+
+- Executing statements in batches of 75 and committing in batches of 75. This trades off a little bit of memory for faster execution, allowing for MySQL to make internal optimizations for speed without completely ruining memory. Executing each statement individually wastes time.
+    - Timesave compared to Naive: Several minutes, at least.
+ 
+- Creating an index on star names. Because actors63.xml and casts124.xml do not give unique identifiers for stars, to check for duplicates, we must check whether this star's name already exists in the database. However, because "name" is not a PRIMARY KEY, the naive approach must perform a full table scan (in the worst case) every time we check for duplicates. An index allows for duplicates to be found much more quickly, avoiding a full table scan.
+    - Timesave compared to Naive: Several minutes, at least.
+
+- Performing parsing-time error checking. Instead of attempting to insert a failed entry into the database that contains missing values, during the parsing, we keep track of which entries have missing values (these are printed in a list of inconsistent entries). This proactively filters out entries that are guaranteed to fail when insert into the database, ultimately resulting in fewer executed statements, speeding up time.
+    - Timesave compared to Naive: Somewhere between 20 to 30 seconds, estimated.
+
+- Performing additional error checking before the main insert batch. Before a stars_in_movies insert statement is created, a call to the database is made to check whether the starID already exists. If it does, the stars_in_movies insert statement is created and added to the batch. This leads to fewer statements to execute overall.
+    - Timesave compared to Naive: Less than 10 seconds, estimated.
+
+- Fetching genres ahead of time and storing them in a HashMap. Because the genres table is small (approximately 20 entries), there is very little harm in fetching the whole table before parsing of mains243.xml begins and storing it in a HashMap. This allows us to check in O(1) time whether the genre exists in the table during the Java program. If it doesn't, then we insert the genre, retrieve its ID, then add the entry to the HashMap. This HashMap also allows us to cleanly insert into genres_in_movies without having to fetch the genre IDs every time. Overall, this  resulted in at least 15000 less queries to the database during the parsing of mains243.xml.
+    - Timesave compared to Naive: Several minutes, at least.
+
+First Parser Version Runtime (Local): 45 seconds.
+
+The following optimization strategies were implemented in our second version of the XML parser. Timesave values will be more exact going forward.
+
+- Declaring the ParserInserter (which establishes the connection) in the main RunParser class, then passing this inserter into each smaller parser class. That is, each parser class file shares the same MySQL database connection. This means that the connection only needs to be opened and closed once, instead of three times.
+    - Timesave compared to Naive/Version 1: 2 seconds.
 
  4. Project 2 Contributions by each member:
 
@@ -21,7 +45,7 @@ avinashd (Avinash Duggal)
 mains243.xml:
 - Problem: Genres are encoded with 4 letters, which is inconsistent with original dataset, which uses the full genre name.
 - Solution: "Like" genres were merged into the full name. For consistency, new genres were expanded to their full name.
-    - Examples: "Actn" --> "Action", "Advt" --> "Adventure", "Surl" --> "Surreal"
+    - Examples: "Actn" --> "Action", "Advt" --> "Adventure", "Surl" --> "Surreal", "Kinky" --> "Adult", "stage musical" --> "Musical"
 
 - Problem: Genre data was relatively unclean, with many many misspellings and inconsistent capitalization.
 - Solution: Used discretion to "fix" or "identify" these genres if possible. Otherwise, genre data was discarded. Some data was lost in the process.
