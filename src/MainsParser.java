@@ -162,7 +162,7 @@ public class MainsParser extends DefaultHandler {
                         System.out.println("Invalid Element Value: The correct category name is 'Romt'\nElement: <cat>\nValue: '" + tempVal + "'");
                     }
                 }
-                tempVal = "Romantic";
+                tempVal = "Romance";
             } else if (tempVal.regionMatches(true, 0, "Musc", 0, 4) || tempVal.equals("Muusc") || tempVal.equals("stage musical")) {
                 if (!tempVal.equals("Musc")) {
                     badMovie = true;
