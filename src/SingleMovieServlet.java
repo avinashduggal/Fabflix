@@ -25,7 +25,7 @@ public class SingleMovieServlet extends HttpServlet {
     private static final String MOVIE_QUERY =
             "SELECT " + String.join(", ", MOVIE_FIELDS) + " " +
             "FROM movies AS m " +
-            "JOIN ratings AS r ON r.movieId = m.id " +
+            "LEFT JOIN ratings AS r ON r.movieId = m.id " +
             "WHERE m.id = ?;";
 
     private DataSource dataSource;
@@ -101,7 +101,8 @@ public class SingleMovieServlet extends HttpServlet {
                     movie.addProperty("movie_title", rsMovie.getString("title"));
                     movie.addProperty("movie_year", rsMovie.getInt("year"));
                     movie.addProperty("movie_director", rsMovie.getString("director"));
-                    movie.addProperty("movie_rating", rsMovie.getFloat("rating"));
+                    String rating = rsMovie.getString("rating");
+                    movie.addProperty("movie_rating", rsMovie.wasNull() ? "N/A" : rating);
 
                     addGenresArray(conn, id, movie);
                     addStarsArray(conn, id, movie);

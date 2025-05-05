@@ -24,11 +24,11 @@ import utility.UtilityFunctions;
 @WebServlet(name = "MovieListServlet", urlPatterns = "/api/movie-list")
 public class MovieListServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
-    private static final String[] MOVIE_FIELDS = {"title", "year", "director", "rating"};
+    private static final String[] MOVIE_FIELDS = {"title", "year", "director"};
     private static final String MOVIE_QUERY_1 =
-            "SELECT m.id, " + String.join(", ", MOVIE_FIELDS) + " " +
+            "SELECT m.id, " + String.join(", ", MOVIE_FIELDS) + ", r.rating " +
             "FROM movies AS m " +
-            "JOIN ratings AS r ON r.movieId = m.id ";
+            "LEFT JOIN ratings AS r ON r.movieId = m.id ";
     private static final String[] GENRE_FIELDS = {"id", "name"};
     private static final String GENRE_QUERY =
             "SELECT g.id, g.name " + String.join(", ", GENRE_FIELDS) + " " +
@@ -49,7 +49,7 @@ public class MovieListServlet extends HttpServlet {
     private static final String COUNT_QUERY_1 =
             "SELECT COUNT(*) as total " +
             "FROM movies AS m " +
-            "JOIN ratings AS r ON r.movieId = m.id ";
+            "LEFT JOIN ratings AS r ON r.movieId = m.id ";
 
     private DataSource dataSource;
 
@@ -139,6 +139,7 @@ public class MovieListServlet extends HttpServlet {
 
         int pageSize = Integer.parseInt(session.getAttribute("pageSize").toString());
         int page = Integer.parseInt(session.getAttribute("currentPage").toString());
+        System.out.println(page);
         int offset = (page - 1) * pageSize;
 
         String primary = session.getAttribute("primaryField").toString();
@@ -161,7 +162,6 @@ public class MovieListServlet extends HttpServlet {
         if (listType.equals("search"))
             whereArgument = searchArgument(session);
         else if (listType.equals("browse")) {
-            System.out.println("Got here.");
             whereArgument = browseArgument(session);
         }
 
@@ -172,6 +172,7 @@ public class MovieListServlet extends HttpServlet {
                 if (rsCount.next()) {
                     totalMovies = rsCount.getInt("total");
                 }
+                System.out.println("Total Movies: " + totalMovies);
             }
 
             try (PreparedStatement movieStatement =
@@ -179,13 +180,15 @@ public class MovieListServlet extends HttpServlet {
                  ResultSet rsMovie = movieStatement.executeQuery();
                  PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
                  PreparedStatement starStatement = conn.prepareStatement(STAR_QUERY)) {
-
+                System.out.println(MOVIE_QUERY_1 + whereArgument + orderByClause + limitClause);
                 JsonArray movies = new JsonArray();
                 while (rsMovie.next()) {
                     JsonObject movie = new JsonObject();
                     String movieId = rsMovie.getString("id");
                     movie.addProperty("movie_id", movieId);
                     UtilityFunctions.addFieldPropertiesWithArray(rsMovie, MOVIE_FIELDS, movie, "movie");
+                    String rating = rsMovie.getString("rating");
+                    movie.addProperty("movie_rating", rsMovie.wasNull() ? "N/A" : rating);
                     addArrayField(genreStatement, movieId, movie, "genres", Retrievals::retrieveGenres);
                     addArrayField(starStatement, movieId, movie, "stars", Retrievals::retrieveStars);
                     movies.add(movie);
