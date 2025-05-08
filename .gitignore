@@ -185,3 +185,9 @@ buildNumber.properties
 movie-data.sql
 # End of https://www.gitignore.io/api/java,maven,eclipse,java-web,intellij
 
+/mains243.xml
+/casts124.xml
+/main32.dtd
+/actors63.xml
+/cast93.dtd
+/actor6.dtd
