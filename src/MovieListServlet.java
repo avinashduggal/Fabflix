@@ -92,49 +92,92 @@ public class MovieListServlet extends HttpServlet {
         movie.add(property, array);
     }
 
-    public String searchArgument(HttpSession session) {
-        String whereArgument = "";
-        ArrayList<String> fields = new ArrayList<>();
-        String star = session.getAttribute("star").toString();
-        if (!star.isEmpty()) {
-            whereArgument +=
-                    "JOIN stars_in_movies AS sim ON sim.movieId = m.id " +
-                    "JOIN stars AS s ON sim.starId = s.id ";
-            fields.add("s.name LIKE '%" + star + "%'");
+    private static class QueryData {
+        String sqlClause;
+        ArrayList<Object> parameters;
+
+        QueryData(String sqlClause, ArrayList<Object> parameters) {
+            this.sqlClause = sqlClause;
+            this.parameters = parameters;
         }
-        String title = session.getAttribute("title").toString();
-        if (!title.isEmpty())
-            fields.add("title LIKE '%" + title + "%'");
-        String year = session.getAttribute("year").toString();
-        if (!year.isEmpty())
-            fields.add("year = " + year);
-        String director = session.getAttribute("director").toString();
-        if (!director.isEmpty())
-            fields.add("director LIKE '%" + director + "%'");
-        if (!fields.isEmpty())
-            whereArgument += "WHERE " + String.join(" AND ", fields);
-        return whereArgument;
     }
 
-    public String browseArgument(HttpSession session) {
-        String whereArgument;
+    public QueryData searchArgument(HttpSession session) {
+        StringBuilder whereClause = new StringBuilder();
+        ArrayList<Object> params = new ArrayList<>();
+        ArrayList<String> conditions = new ArrayList<>();
+
+        String star = session.getAttribute("star").toString();
+        String title = session.getAttribute("title").toString();
+        String year = session.getAttribute("year").toString();
+        String director = session.getAttribute("director").toString();
+
+        boolean hasStarCondition = !star.isEmpty();
+        boolean hasTitleCondition = !title.isEmpty();
+        boolean hasYearCondition = !year.isEmpty();
+        boolean hasDirectorCondition = !director.isEmpty();
+
+        if (hasStarCondition) {
+            whereClause.append("JOIN stars_in_movies AS sim ON sim.movieId = m.id ")
+                    .append("JOIN stars AS s ON sim.starId = s.id ");
+            conditions.add("s.name LIKE ?");
+            params.add("%" + star + "%");
+        }
+
+        if (hasTitleCondition) {
+            conditions.add("title LIKE ?");
+            params.add("%" + title + "%");
+        }
+
+        if (hasYearCondition) {
+            conditions.add("year = ?");
+            try {
+                params.add(Integer.parseInt(year));
+            } catch (NumberFormatException e) {
+                params.add(0);
+            }
+        }
+
+        if (hasDirectorCondition) {
+            conditions.add("director LIKE ?");
+            params.add("%" + director + "%");
+        }
+
+        if (!conditions.isEmpty()) {
+            whereClause.append("WHERE ").append(String.join(" AND ", conditions));
+        }
+
+        return new QueryData(whereClause.toString(), params);
+    }
+
+    public QueryData browseArgument(HttpSession session) {
+        StringBuilder whereClause = new StringBuilder();
+        ArrayList<Object> params = new ArrayList<>();
+
         String genre = session.getAttribute("genre").toString();
+
         if (!genre.isEmpty()) {
-            whereArgument =
-                    "JOIN genres_in_movies AS gim ON gim.movieId = m.id " +
-                    "WHERE gim.genreId = " + genre;
+            whereClause.append("JOIN genres_in_movies AS gim ON gim.movieId = m.id ")
+                    .append("WHERE gim.genreId = ?");
+            try {
+                params.add(Integer.parseInt(genre));
+            } catch (NumberFormatException e) {
+                params.add(0);
+            }
         } else {
             String titleCharacter = session.getAttribute("title-character").toString();
-            if (titleCharacter.equals("*"))
-                whereArgument = "WHERE title REGEXP '^[^a-zA-Z0-9]'";
-            else
-                whereArgument = "WHERE title LIKE '" + titleCharacter + "%'";
+            if (titleCharacter.equals("*")) {
+                whereClause.append("WHERE title REGEXP '^[^a-zA-Z0-9]'");
+            } else {
+                whereClause.append("WHERE title LIKE ?");
+                params.add(titleCharacter + "%");
+            }
         }
-        return whereArgument;
+
+        return new QueryData(whereClause.toString(), params);
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        String whereArgument = "";
         HttpSession session = request.getSession();
 
         int pageSize = Integer.parseInt(session.getAttribute("pageSize").toString());
@@ -159,15 +202,25 @@ public class MovieListServlet extends HttpServlet {
         String listType = session.getAttribute("list-type") != null ?
                 session.getAttribute("list-type").toString() : "";
         System.out.println("List Type:" + listType);
-        if (listType.equals("search"))
-            whereArgument = searchArgument(session);
-        else if (listType.equals("browse")) {
-            whereArgument = browseArgument(session);
+
+        QueryData queryData;
+        if (listType.equals("search")) {
+            queryData = searchArgument(session);
+        } else if (listType.equals("browse")) {
+            queryData = browseArgument(session);
+        } else {
+            queryData = new QueryData("", new ArrayList<>());
         }
 
         try (Connection conn = dataSource.getConnection()) {
             int totalMovies = 0;
-            try (PreparedStatement countStatement = conn.prepareStatement(COUNT_QUERY_1 + whereArgument)) {
+
+            String countQuery = COUNT_QUERY_1 + queryData.sqlClause;
+            try (PreparedStatement countStatement = conn.prepareStatement(countQuery)) {
+                for (int i = 0; i < queryData.parameters.size(); i++) {
+                    setParameter(countStatement, i + 1, queryData.parameters.get(i));
+                }
+
                 ResultSet rsCount = countStatement.executeQuery();
                 if (rsCount.next()) {
                     totalMovies = rsCount.getInt("total");
@@ -175,12 +228,18 @@ public class MovieListServlet extends HttpServlet {
                 System.out.println("Total Movies: " + totalMovies);
             }
 
-            try (PreparedStatement movieStatement =
-                         conn.prepareStatement(MOVIE_QUERY_1 + whereArgument + orderByClause + limitClause);
-                 ResultSet rsMovie = movieStatement.executeQuery();
+            String movieQuery = MOVIE_QUERY_1 + queryData.sqlClause + orderByClause + limitClause;
+            System.out.println(movieQuery);
+
+            try (PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
                  PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
                  PreparedStatement starStatement = conn.prepareStatement(STAR_QUERY)) {
-                System.out.println(MOVIE_QUERY_1 + whereArgument + orderByClause + limitClause);
+
+                for (int i = 0; i < queryData.parameters.size(); i++) {
+                    setParameter(movieStatement, i + 1, queryData.parameters.get(i));
+                }
+
+                ResultSet rsMovie = movieStatement.executeQuery();
                 JsonArray movies = new JsonArray();
                 while (rsMovie.next()) {
                     JsonObject movie = new JsonObject();
@@ -205,6 +264,20 @@ public class MovieListServlet extends HttpServlet {
             }
         } catch (Exception e) {
             UtilityFunctions.reportError(e, request, response);
+        }
+    }
+
+    private void setParameter(PreparedStatement stmt, int index, Object value) throws SQLException {
+        if (value instanceof String) {
+            stmt.setString(index, (String) value);
+        } else if (value instanceof Integer) {
+            stmt.setInt(index, (Integer) value);
+        } else if (value instanceof Float) {
+            stmt.setFloat(index, (Float) value);
+        } else if (value instanceof Double) {
+            stmt.setDouble(index, (Double) value);
+        } else {
+            stmt.setObject(index, value);
         }
     }
 }
