@@ -25,6 +25,9 @@ public class LoginFilter implements Filter {
                 nextURL.append(c);
                 continue;
             }
+            else if (nextSub) {
+                break;
+            }
             else if ((c == '/') && found) {
                 nextSub = true;
                 continue;

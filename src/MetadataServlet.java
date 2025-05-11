@@ -61,10 +61,11 @@ public class MetadataServlet extends HttpServlet {
             for (String tableName : tableNames) {
                 JsonObject tableObj = new JsonObject();
                 tableObj.addProperty("tableName", tableName);
-
+                System.out.println(tableName);
                 JsonArray columnsArray = new JsonArray();
-                try (ResultSet columns = metaData.getColumns(null, null, tableName, null)) {
+                try (ResultSet columns = metaData.getColumns("moviedb", null, tableName, null)) {
                     while (columns.next()) {
+                        System.out.println(columns.getString("COLUMN_NAME"));
                         JsonObject columnObj = new JsonObject();
                         columnObj.addProperty("columnName", columns.getString("COLUMN_NAME"));
                         columnObj.addProperty("typeName", columns.getString("TYPE_NAME"));
@@ -86,7 +87,7 @@ public class MetadataServlet extends HttpServlet {
             result.addProperty("status", "fail");
             result.addProperty("message", "Error fetching metadata: " + e.getMessage());
         }
-
+        System.out.println(result.toString());
         out.write(result.toString());
     }
 }

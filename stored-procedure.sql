@@ -106,13 +106,13 @@ ELSE
 SELECT 'Genre already linked to movie' AS status_msg;
 END IF;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM ratings WHERE movieId = movie_id
-  ) THEN
-    INSERT INTO ratings (movieId,rating,numVotes)
-      VALUES (movie_id,0.0,0);
-SELECT 'Initialized rating record' AS status_msg;
-END IF;
+--   IF NOT EXISTS (
+--     SELECT 1 FROM ratings WHERE movieId = movie_id
+--   ) THEN
+--     INSERT INTO ratings (movieId,rating,numVotes)
+--       VALUES (movie_id,0.0,0);
+-- SELECT 'Initialized rating record' AS status_msg;
+-- END IF;
 
 COMMIT;
 SELECT movie_id AS new_movie_id;

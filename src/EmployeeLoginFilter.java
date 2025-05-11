@@ -29,6 +29,9 @@ public class EmployeeLoginFilter implements Filter {
                 nextURL.append(c);
                 continue;
             }
+            else if (nextSub) {
+                break;
+            }
             else if ((c == '/') && found) {
                 nextSub = true;
                 continue;
@@ -38,6 +41,8 @@ public class EmployeeLoginFilter implements Filter {
             }
             baseURL.append(c);
         }
+        System.out.println("baseURL: " + baseURL);
+        System.out.println("nextURL: " + nextURL);
         if (isUrlAllowedWithoutLogin(uri)
                 || httpRequest.getSession().getAttribute("employee") != null) {
             chain.doFilter(request, response);
