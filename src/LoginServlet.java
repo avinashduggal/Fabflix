@@ -16,6 +16,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
+import org.jasypt.util.password.StrongPasswordEncryptor;
+
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
@@ -52,8 +54,17 @@ public class LoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
+        String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
+
+        System.out.println("gRecaptchaResponse=" + gRecaptchaResponse);
 
         JsonObject responseJsonObject = new JsonObject();
+        // Verify reCAPTCHA
+        if (!RecaptchaVerifyUtils.verify(gRecaptchaResponse)) {
+            loginFail(request, response, responseJsonObject, "ReCAPTCHA Verification Failed");
+            return;
+        }
+
         try (Connection conn = dataSource.getConnection(); PreparedStatement customerStmt = conn.prepareStatement(CUSTOMER_QUERY)) {
             customerStmt.setString(1, email);
             try (ResultSet rsPassword = customerStmt.executeQuery()) {
@@ -63,8 +74,9 @@ public class LoginServlet extends HttpServlet {
                     return;
                 }
 
+                StrongPasswordEncryptor passwordEncryptor = new StrongPasswordEncryptor();
                 do {
-                    if (!rsPassword.getString("password").equals(password))
+                    if (!passwordEncryptor.checkPassword(password, rsPassword.getString("password")))
                         continue;
                     loginSuccess(request, response, responseJsonObject, email);
                     return;

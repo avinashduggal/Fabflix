@@ -17,22 +17,36 @@ public class LoginFilter implements Filter {
 
         String uri = httpRequest.getRequestURI();
         boolean found = false;
+        boolean nextSub = false;
         StringBuilder baseURL = new StringBuilder();
+        StringBuilder nextURL = new StringBuilder();
         for (char c : uri.toCharArray()) {
-            if ((c == '/') && found) {
+            if (nextSub && c != '/') {
+                nextURL.append(c);
+                continue;
+            }
+            else if (nextSub) {
                 break;
             }
-            if (c == '/') {
+            else if ((c == '/') && found) {
+                nextSub = true;
+                continue;
+            }
+            else if (c == '/') {
                 found = true;
             }
             baseURL.append(c);
         }
-        System.out.println("LoginFilter: " + uri);
 
-        if (this.isUrlAllowedWithoutLogin(uri) || httpRequest.getSession().getAttribute("user") != null)
+        if (this.isUrlAllowedWithoutLogin(uri) || httpRequest.getSession().getAttribute("user") != null
+                || httpRequest.getSession().getAttribute("employee") != null)
             chain.doFilter(request, response);
-        else
-            httpResponse.sendRedirect(baseURL.toString() + "/login.html");
+        else {
+            if (nextURL.toString().equals("_dashboard"))
+                httpResponse.sendRedirect(baseURL.toString() + "/_dashboard/employee_login.html");
+            else
+                httpResponse.sendRedirect(baseURL.toString() + "/login.html");
+        }
     }
 
     private boolean isUrlAllowedWithoutLogin(String requestURI) {
@@ -44,6 +58,10 @@ public class LoginFilter implements Filter {
         allowedURIs.add("login.js");
         allowedURIs.add("api/login");
         allowedURIs.add("api/logout");
+        allowedURIs.add("_dashboard/");
+        allowedURIs.add("_dashboard/employee_login.html");
+        allowedURIs.add("_dashboard/employee_login.js");
+        allowedURIs.add("api/_dashboard");
         allowedURIs.add("fabflix.css");
         allowedURIs.add("fabflix.png");
     }

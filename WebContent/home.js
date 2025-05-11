@@ -15,7 +15,7 @@ function displayGenres(genreList) {
     for (let i = 0; i < genreList.length; ++i) {
         if (currentItems === 0)
             rowHTML += "<tr>";
-        rowHTML += "<th class='genre_table_cell'><a href='#' class='genre_select'>" + genreList[i] + "</a></th>";
+        rowHTML += `<th class='genre_table_cell'><a href='#' class='genre_select' data-genre="${genreList[i].id}">${genreList[i].name}</a></th>`;
         ++currentItems;
         if (currentItems === itemsPer) {
             rowHTML += "</tr>";
@@ -31,11 +31,11 @@ function browseRedirect() {
     window.location.replace("movie-list.html");
 }
 
-function browseByGenre(index) {
+function browseByGenre(genreId) {
     clearSessionThenNavigate(() => {
         $.ajax("api/browse", {
             method: "POST",
-            data: { type: 'genre', genreIndex: index + 1 },
+            data: { type: 'genre', genreIndex: genreId },
             success: browseRedirect
         });
     });
@@ -79,11 +79,10 @@ jQuery.ajax({
     url: "api/genres",
     success: (genreList) => {
         displayGenres(genreList);
-        $(".genre_select").each(function (index) {
-            $(this).click(function (event) {
-                event.preventDefault();
-                browseByGenre(index);
-            });
+        $(".genre_select").on("click", function(event) {
+            event.preventDefault();
+            const genreId = $(this).data("genre");
+            browseByGenre(genreId);
         });
     },
 });

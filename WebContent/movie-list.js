@@ -19,20 +19,20 @@ function handlePagination() {
     $("#page-size-select").change(function() {
         pageSize = +$(this).val();
         currentPage = 1;
-        fetchMovieData();
+        setAndFetchMovieData();
     });
 }
 
 function prevPage() {
     if (currentPage > 1) {
         currentPage--;
-        fetchMovieData();
+        setAndFetchMovieData();
     }
 }
 
 function nextPage() {
     currentPage++;
-    fetchMovieData();
+    setAndFetchMovieData();
 }
 
 function handleSorting() {
@@ -40,24 +40,24 @@ function handleSorting() {
         primaryField = $(this).val();
         secondaryField = (primaryField === "title" ? "rating" : "title");
         $("#secondary-field").val(secondaryField);
-        fetchMovieData();
+        setAndFetchMovieData();
     });
 
     $("#secondary-field").on("change", function() {
         secondaryField = $(this).val();
-        fetchMovieData();
+        setAndFetchMovieData();
     });
 
     $("#primary-order").on("click", function() {
         primaryOrder = (primaryOrder === "ASC" ? "DESC" : "ASC");
         $(this).text(primaryOrder === "ASC" ? "▲" : "▼");
-        fetchMovieData();
+        setAndFetchMovieData();
     });
 
     $("#secondary-order").on("click", function() {
         secondaryOrder = (secondaryOrder === "ASC" ? "DESC" : "ASC");
         $(this).text(secondaryOrder === "ASC" ? "▲" : "▼");
-        fetchMovieData();
+        setAndFetchMovieData();
     });
 }
 
@@ -79,21 +79,6 @@ function setupGenreClicks() {
                 success: () => fetchMovieData()
             });
         });
-}
-
-function clearSessionThenFetch(newGenre) {
-    $.ajax({
-        url: "api/clear-session-state",
-        method: "POST",
-        success: () => {
-            currentPage  = 1;
-            fetchMovieData();
-        },
-        error: () => {
-            currentPage  = 1;
-            fetchMovieData();
-        }
-    });
 }
 
 function displayMovies(resultData) {
@@ -150,7 +135,7 @@ function displayMovies(resultData) {
     }
 }
 
-function fetchMovieData() {
+function setAndFetchMovieData() {
     jQuery.ajax({
         method: "POST",
         url: "api/set-session-state",
@@ -162,16 +147,18 @@ function fetchMovieData() {
             primaryOrd:  primaryOrder,
             secondaryOrd: secondaryOrder,
         },
-        success: () => {
-            jQuery.ajax({
-                dataType: "json",
-                method: "GET",
-                url: "api/movie-list",
-                success: (resultData) => displayMovies(resultData),
-                error: (error) => console.log("Error fetching movie list data", error)
-            });
-        },
+        success: () => fetchMovieData(),
         error: (error) => console.log(error)
+    });
+}
+
+function fetchMovieData() {
+    jQuery.ajax({
+        dataType: "json",
+        method: "GET",
+        url: "api/movie-list",
+        success: (resultData) => displayMovies(resultData),
+        error: (error) => console.log("Error fetching movie list data", error)
     });
 }
 
@@ -193,10 +180,10 @@ function fetchMovieDataWithSessionState() {
             $("#secondary-field").val(secondaryField);
             $("#primary-order").text(primaryOrder === "ASC" ? "▲" : "▼");
             $("#secondary-order").text(secondaryOrder === "ASC" ? "▲" : "▼");
-            fetchMovieData();
+            setAndFetchMovieData();
         },
         error: () => {
-            fetchMovieData();
+            setAndFetchMovieData();
         }
     });
 }

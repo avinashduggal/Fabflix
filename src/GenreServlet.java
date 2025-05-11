@@ -1,4 +1,5 @@
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -17,7 +18,7 @@ import java.sql.ResultSet;
 @WebServlet(name = "GenreServlet", urlPatterns = "/api/genres")
 public class GenreServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
-    private static final String GENRE_QUERY = "SELECT name FROM genres ORDER BY name ASC;";
+    private static final String GENRE_QUERY = "SELECT id, name FROM genres ORDER BY name ASC;";
 
     private DataSource dataSource;
 
@@ -36,8 +37,12 @@ public class GenreServlet extends HttpServlet {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
              ResultSet rsGenre = genreStatement.executeQuery()) {
-            while (rsGenre.next())
-                genres.add(rsGenre.getString("name"));
+            while (rsGenre.next()) {
+                JsonObject genreObj = new JsonObject();
+                genreObj.addProperty("id", rsGenre.getString("id"));
+                genreObj.addProperty("name", rsGenre.getString("name"));
+                genres.add(genreObj);
+            }
             UtilityFunctions.reportSuccess(genres, response);
         } catch (Exception e) {
             UtilityFunctions.reportError(e, request, response);
