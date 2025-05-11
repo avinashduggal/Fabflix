@@ -29,7 +29,8 @@ public class LoginFilter implements Filter {
         }
         System.out.println("LoginFilter: " + uri);
 
-        if (this.isUrlAllowedWithoutLogin(uri) || httpRequest.getSession().getAttribute("user") != null)
+        if (this.isUrlAllowedWithoutLogin(uri) || httpRequest.getSession().getAttribute("user") != null
+                || httpRequest.getSession().getAttribute("employee") != null)
             chain.doFilter(request, response);
         else
             httpResponse.sendRedirect(baseURL.toString() + "/login.html");
@@ -44,6 +45,9 @@ public class LoginFilter implements Filter {
         allowedURIs.add("login.js");
         allowedURIs.add("api/login");
         allowedURIs.add("api/logout");
+        allowedURIs.add("_dashboard.html");
+        allowedURIs.add("_dashboard.js");
+        allowedURIs.add("api/_dashboard");
         allowedURIs.add("fabflix.css");
         allowedURIs.add("fabflix.png");
     }

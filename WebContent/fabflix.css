@@ -324,9 +324,17 @@ button#checkout-button.btn.btn-success:hover:enabled {
 
 button.btn.btn-sm {
     background-color: #222222;
-    color: #ffffff
+    color: #ffffff;
 }
 
 button.btn.btn-sm:hover:enabled {
     background-color: #444444;
+}
+
+td {
+    color: #ffffff;
+}
+
+li.list-group-item {
+    background-color: #222222;
 }
