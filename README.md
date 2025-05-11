@@ -39,6 +39,13 @@ kuanga5 (Aaron Kuang)
 - XML Parser, with inconsistency report and parsing time optimizations -- Task 6
 
 avinashd (Avinash Duggal)
+- Switched to HTTPS -- Task 2
+- Fixed all SQL Injection Attack vulnerabilities by switching to Prepared Statements -- Task 3
+- Implemented the entire Employee login and dashboard interface -- Task 5
+- Encrypted employee login details, and added ReCAPTCHA for it as well -- Tasks 5/4/1
+- Made AddMovie and InsertStar servlets SQL Injection Attack proof as well by always using Prepared Statements when taking user info -- Tasks 5/3
+- Implemented SQL addMovie stored procedure -- Task 5
+- Minor CSS UI improvements
 
 
  **5. Inconsistent XML data and how it was handled:**
