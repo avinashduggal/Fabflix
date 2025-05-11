@@ -3,6 +3,17 @@
  **1. Demo Video URL:**
 
  **2. PreparedStatement usage:**
+- AddMovieServlet: Used PreparedStatement to give the parameters to the add_movie stored procedure. This prevents injection attacks when going in to add a movie (through title, year, director, star name, etc.). In addition, all checks are made using PreparedStatement too, so the query to check for a duplicate will not be vulnerable to injection attacks.
+- EmployeeLoginServlet: Used PreparedStatement to give the email/password to check the employee's login info. This prevents injection attacks when someone attempts to login through the employee side.
+- GenreServlet: Uses PreparedStatement to fetch the genres. This isn't exactly necessary because no user input is involved here.
+- InsertStarServlet: Used to give the parameters for inserting a star into the database from the employee dashboard. This prevents injection attacks when trying to add a star (through name or birth year).
+- LoginServlet: Used PreparedStatement to give the email/password to check the customer's login info. This prevents injection attacks when someone attempts to login through the customer side.
+- MovieListServlet: Used PreparedStatement to fetch the movies in the database according to specified parameters (searching, browsing, etc.) This prevents injection attacks when malicious input is typed into the search bar.
+- ParserInserter: Used PreparedStatement to insert XML data into the database (genres, movies, stars, etc.). This prevents an injection attack through the XML files.
+- PaymentServlet: Used PreparedStatement to verify credit card information, fetch customer information, and insert sales records. This prevents an injection attack that could occur if malicious input is typed into the payment area.
+- SaleConfirmationServlet & ShoppingCartServlet: Used PreparedStatement to fetch movie IDs in the order/shopping cart. This isn't exactly necessary beause no user input is involved here.
+- SingleMovieServlet & SingleStarServlet: Used PreparedStatement to search a movie/star based on the ID from the URL. It is possible to perform an injection attack through the URL's ID parameter, so PreparedStatement prevents this from happening.
+- TopTwentyMoviesServlet: Used PreparedStatement to fetch the top 20 movies. This isn't exactly necessary because no user input is involved here.
 
  **3. Parsing Optimization strategies used compared to Naive Approach:**
 
@@ -12,7 +23,7 @@ NOTE: Optimizations were made as we went. We did not program a "completely naive
     - Timesave compared to Naive: Several minutes, at least.
  
 - Creating an index on star names. Because actors63.xml and casts124.xml do not give unique identifiers for stars, to check for duplicates, we must check whether this star's name already exists in the database. However, because "name" is not a PRIMARY KEY, the naive approach must perform a full table scan (in the worst case) every time we check for duplicates. An index allows for duplicates to be found much more quickly, avoiding a full table scan.
-    - Timesave compared to Naive: Several minutes, at least.
+    - Timesave compared to Naive: Approximately 10 minutes.
 
 - Performing parsing-time error checking. Instead of attempting to insert a failed entry into the database that contains missing values, during the parsing, we keep track of which entries have missing values (these are printed in a list of inconsistent entries). This proactively filters out entries that are guaranteed to fail when insert into the database, ultimately resulting in fewer executed statements, speeding up time.
     - Timesave compared to Naive: Somewhere between 20 to 30 seconds, estimated.
