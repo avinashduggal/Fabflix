@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-@WebServlet(name = "EmployeeLogoutServlet", urlPatterns = "/api/employeeLogout")
+@WebServlet(name = "EmployeeLogoutServlet", urlPatterns = "/_dashboard/api/employeeLogout")
 public class EmployeeLogoutServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response) throws IOException {

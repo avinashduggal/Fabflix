@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.*;
 
-@WebServlet(name = "InsertStarServlet", urlPatterns = "/api/insertStar")
+@WebServlet(name = "InsertStarServlet", urlPatterns = "/_dashboard/api/insertStar")
 public class InsertStarServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private DataSource dataSource;

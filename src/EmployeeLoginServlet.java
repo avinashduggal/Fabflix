@@ -18,7 +18,7 @@ import java.sql.ResultSet;
 
 import org.jasypt.util.password.StrongPasswordEncryptor;
 
-@WebServlet(name = "EmployeeLoginServlet", urlPatterns = "/api/_dashboard")
+@WebServlet(name = "EmployeeLoginServlet", urlPatterns = "/_dashboard/api/login")
 public class EmployeeLoginServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String EMPLOYEE_QUERY =

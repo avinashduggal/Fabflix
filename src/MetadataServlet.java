@@ -19,7 +19,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet(name = "MetadataServlet", urlPatterns = "/api/metadata")
+@WebServlet(name = "MetadataServlet", urlPatterns = "/_dashboard/api/metadata")
 public class MetadataServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private DataSource dataSource;

@@ -7,8 +7,7 @@ import java.util.ArrayList;
 
 @WebFilter(
         filterName = "EmployeeLoginFilter",
-        urlPatterns = { "/_dashboard.html", "/_dashboard.js", "/api/_dashboard", "/api/employeeLogout",
-                "/dashboard.html", "/dashboard.js", "/api/insertStar", "/api/addMovie", "/api/metadata" }
+        urlPatterns = { "/_dashboard/*" }
 )
 public class EmployeeLoginFilter implements Filter {
     private final ArrayList<String> allowedURIs = new ArrayList<>();
@@ -21,12 +20,32 @@ public class EmployeeLoginFilter implements Filter {
 
         String uri = httpRequest.getRequestURI();
         System.out.println("EmployeeLoginFilter: " + uri);
-
+        boolean nextSub = false;
+        boolean found = false;
+        StringBuilder baseURL = new StringBuilder();
+        StringBuilder nextURL = new StringBuilder();
+        for (char c : uri.toCharArray()) {
+            if (nextSub && c != '/') {
+                nextURL.append(c);
+                continue;
+            }
+            else if ((c == '/') && found) {
+                nextSub = true;
+                continue;
+            }
+            else if (c == '/') {
+                found = true;
+            }
+            baseURL.append(c);
+        }
         if (isUrlAllowedWithoutLogin(uri)
                 || httpRequest.getSession().getAttribute("employee") != null) {
             chain.doFilter(request, response);
         } else {
-            httpResponse.sendRedirect(httpRequest.getContextPath() + "/_dashboard.html");
+            if (nextURL.toString().equals("_dashboard"))
+                httpResponse.sendRedirect(baseURL.toString() + "/_dashboard/employee_login.html");
+            else
+                httpResponse.sendRedirect(baseURL.toString() + "/login.html");
         }
     }
 
@@ -37,10 +56,10 @@ public class EmployeeLoginFilter implements Filter {
 
     @Override
     public void init(FilterConfig fConfig) {
-        allowedURIs.add("/_dashboard.html");
-        allowedURIs.add("/_dashboard.js");
-        allowedURIs.add("/api/_dashboard");
-        allowedURIs.add("/api/employeeLogout");
+        allowedURIs.add("/_dashboard/employee_login.html");
+        allowedURIs.add("/_dashboard/employee_login.js");
+        allowedURIs.add("/_dashboard/api/login");
+        allowedURIs.add("/_dashboard/api/employeeLogout");
         allowedURIs.add("fabflix.css");
         allowedURIs.add("fabflix.png");
     }

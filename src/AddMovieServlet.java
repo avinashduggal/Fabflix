@@ -20,7 +20,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet(name = "AddMovieServlet", urlPatterns = "/api/addMovie")
+@WebServlet(name = "AddMovieServlet", urlPatterns = "/_dashboard/api/addMovie")
 public class AddMovieServlet extends HttpServlet {
     private DataSource dataSource;
 

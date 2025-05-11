@@ -10,7 +10,7 @@ function handleEmployeeLoginResult(resultDataString) {
     console.log(resultDataJson["status"]);
 
     if (resultDataJson["status"] === "success") {
-        window.location.replace("dashboard.html");
+        window.location.replace("home.html");
     } else {
         console.log("show error message");
         console.log(resultDataJson["message"]);
@@ -23,10 +23,11 @@ function submitEmployeeLoginForm(event) {
     event.preventDefault();
 
     $.ajax(
-        "api/_dashboard", {
+        "api/login", {
             method: "POST",
             data: employeelogin_form.serialize(),
-            success: handleEmployeeLoginResult
+            success: handleEmployeeLoginResult,
+            error: () => {console.log("Nothing happened");}
         }
     );
 }

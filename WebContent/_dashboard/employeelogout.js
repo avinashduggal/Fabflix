@@ -2,7 +2,7 @@ $(document).ready(() => {
     const logout_button = $("#logout_button");
 
     function handleEmployeeLogout() {
-        window.location.replace("_dashboard.html");
+        window.location.replace("employee_login.html");
     }
 
     function submitEmployeeLogout(event) {
