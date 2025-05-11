@@ -19,11 +19,10 @@ BEGIN
 
 START TRANSACTION;
 
--- Modified to handle non-numeric values safely
 SELECT CAST(SUBSTRING(MAX(id),3) AS UNSIGNED) INTO max_movie_id_num
 FROM movies
 WHERE id LIKE 'tt%'
-  AND SUBSTRING(id,3) REGEXP '^[0-9]+$';  -- Only consider numeric IDs
+  AND SUBSTRING(id,3) REGEXP '^[0-9]+$';
 
 SET movie_id = CONCAT('tt', LPAD(IFNULL(max_movie_id_num,0)+1,7,'0'));
   IF NOT EXISTS (
