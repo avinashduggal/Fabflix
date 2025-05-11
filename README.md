@@ -48,6 +48,8 @@ kuanga5 (Aaron Kuang)
 - Switched to HTTPS -- Task 2
 - Encrypted Passwords -- Task 4
 - XML Parser, with inconsistency report and parsing time optimizations -- Task 6
+- Minor changes to the dashboard interface -- Task 5
+- Pushed to AWS and Recorded Demo
 
 avinashd (Avinash Duggal)
 - Switched to HTTPS -- Task 2
