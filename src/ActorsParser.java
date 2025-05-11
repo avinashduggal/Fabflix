@@ -1,3 +1,4 @@
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,17 +18,28 @@ public class ActorsParser extends DefaultHandler {
     private Star tempStar;
     private boolean badStar;
     private final ParserInserter inserter;
+    private FileWriter fw;
 
     public ActorsParser(ParserInserter inserter) {
         myStars = new ArrayList<>();
         badStar = false;
         this.inserter = inserter;
+        try {
+            fw = new FileWriter("actorsInconsistencyReport.txt");
+        } catch (IOException e) {
+            System.out.println("Error writing to file");
+        }
     }
 
     public void run() {
         parseDocument();
         inserter.addStars(myStars);
         myStars.clear();
+        try {
+            fw.close();
+        } catch (IOException e) {
+            System.out.println("Error writing to file");
+        }
     }
 
     private void parseDocument() {
@@ -88,9 +100,19 @@ public class ActorsParser extends DefaultHandler {
             }
         } else if (qName.equalsIgnoreCase("Actor")) {
             if (tempStar.getId().equals(".") || tempStar.getName().equals(".")) {
+                try {
+                    fw.write("Inconsistent Star: " + tempStar.toString() + "\n");
+                } catch(IOException e) {
+                    e.printStackTrace();
+                }
                 System.out.println("Inconsistent Star: " + tempStar.toString() + "\n");
             } else {
                 if (badStar) {
+                    try {
+                        fw.write("Inconsistent Star: " + tempStar.toString() + "\n");
+                    } catch(IOException e) {
+                        e.printStackTrace();
+                    }
                     System.out.println("Inconsistent Star: " + tempStar.toString() + "\n");
                 }
                 myStars.add(tempStar);

@@ -1,3 +1,4 @@
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,6 +23,7 @@ public class MainsParser extends DefaultHandler {
     private boolean badMovie;
     private final ParserInserter inserter;
     private HashMap<String, Integer> genreToId;
+    private FileWriter fw;
 
     public MainsParser(ParserInserter inserter) {
         myMovies = new ArrayList<>();
@@ -29,12 +31,22 @@ public class MainsParser extends DefaultHandler {
         genreToId = new HashMap<>();
         inserter.fillGenres(genreToId);
         badMovie = false;
+        try {
+            fw = new FileWriter("mainsInconsistencyReport.txt");
+        } catch (IOException e) {
+            System.out.println("Error writing to file");
+        }
     }
 
     public void run() {
         parseDocument();
         inserter.addMovies(myMovies);
         myMovies.clear();
+        try {
+            fw.close();
+        } catch (IOException e) {
+            System.out.println("Error writing to file");
+        }
     }
 
     private void parseDocument() {
@@ -334,9 +346,19 @@ public class MainsParser extends DefaultHandler {
             tempMovie.addGenre(genreToId.get(tempVal));
         } else if (qName.equalsIgnoreCase("Film")) {
             if (tempMovie.getId().equals(".") || tempMovie.getTitle().equals(".") || tempMovie.getYear() == -1 || tempMovie.getDirector().equals(".")) {
+                try {
+                    fw.write("Inconsistent Movie: " + tempMovie.toString() + "\n");
+                } catch(IOException e) {
+                    e.printStackTrace();
+                }
                 System.out.println("Inconsistent Movie: " + tempMovie.toString() + "\n");
             } else {
                 if (badMovie) {
+                    try {
+                        fw.write("Inconsistent Movie: " + tempMovie.toString() + "\n");
+                    } catch(IOException e) {
+                        e.printStackTrace();
+                    }
                     System.out.println("Inconsistent Movie: " + tempMovie.toString() + "\n");
                 }
                 myMovies.add(tempMovie);

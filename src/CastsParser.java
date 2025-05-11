@@ -1,3 +1,4 @@
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,19 +18,27 @@ public class CastsParser extends DefaultHandler {
     private StarInMovie tempStarInMovie;
     private boolean badStarInMovie;
     private final ParserInserter inserter;
+    private FileWriter fw;
 
     public CastsParser(ParserInserter inserter) {
         myStarsInMovies = new ArrayList<>();
         this.inserter = inserter;
         badStarInMovie = false;
+        try {
+            fw = new FileWriter("castsInconsistencyReport.txt");
+        } catch (IOException e) {
+            System.out.println("Error writing to file");
+        }
     }
 
     public void run() {
         parseDocument();
         inserter.addStarsInMovies(myStarsInMovies);
         myStarsInMovies.clear();
-        for (StarInMovie s : myStarsInMovies) {
-            System.out.println(s);
+        try {
+            fw.close();
+        } catch (IOException e) {
+            System.out.println("Error writing to file");
         }
     }
 
@@ -116,10 +125,20 @@ public class CastsParser extends DefaultHandler {
             tempStarInMovie.setMovieId(tempVal);
         } else if (qName.equalsIgnoreCase("m")) {
             if (tempStarInMovie.getName().equals(".") || tempStarInMovie.getMovieId().equals(".")) {
-                System.out.println("Inconsistent Movie: " + tempStarInMovie.toString() + "\n");
+                try {
+                    fw.write("Inconsistent Star in Movie: " + tempStarInMovie.toString() + "\n");
+                } catch(IOException e) {
+                    e.printStackTrace();
+                }
+                System.out.println("Inconsistent Star in Movie: " + tempStarInMovie.toString() + "\n");
             } else {
                 if (badStarInMovie) {
-                    System.out.println("Inconsistent Movie: " + tempStarInMovie.toString() + "\n");
+                    try {
+                        fw.write("Inconsistent Star in Movie: " + tempStarInMovie.toString() + "\n");
+                    } catch(IOException e) {
+                        e.printStackTrace();
+                    }
+                    System.out.println("Inconsistent Star in Movie: " + tempStarInMovie.toString() + "\n");
                 }
                 myStarsInMovies.add(tempStarInMovie);
                 if (myStarsInMovies.size() == 75) {
