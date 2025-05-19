@@ -34,20 +34,11 @@ public class SaleConfirmationServlet extends HttpServlet {
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        System.out.println("testing");
-
         HttpSession session = request.getSession();
         response.setContentType("application/json");
-        System.out.println("testing2");
         HashMap<String, ShoppingCartServlet.CartItem> saleItems = (HashMap<String, ShoppingCartServlet.CartItem>) session.getAttribute("saleItems");
-        System.out.println("testing3");
         String saleId = (String) session.getAttribute("saleId");
-        System.out.println("testing4");
         double salePrice = (double) session.getAttribute("salePrice");
-        System.out.println("testing5");
-        System.out.println("SaleItems = " + saleItems);
-        System.out.println("SaleId = " + saleId);
-        System.out.println("SalePrice = " + salePrice);
         if (saleItems == null) {
             UtilityFunctions.reportError(new Exception("There doesn't seem to be any previous sale here..."), request, response);
             return;
