@@ -1,9 +1,8 @@
-// autocomplete.js
+// Code adapted from the Project 4 autocomplete Example
 
 $(function() {
     const CACHE_KEY = 'movie_suggestions_cache';
 
-    // Load or init cache object in SessionStorage
     let cache = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}');
 
     $('#main-search-box').autocomplete({
@@ -24,7 +23,6 @@ $(function() {
                 data: { query: query },
                 success: function(data) {
                     console.log("AJAX response:", data);
-                    // Cache it
                     cache[query] = data;
                     sessionStorage.setItem(CACHE_KEY, JSON.stringify(cache));
                     doneCallback({ suggestions: data });
@@ -42,16 +40,13 @@ $(function() {
         deferRequestBy: 300,
         minChars: 3,
         triggerSelectOnValidInput: false,
-        // ensure arrow keys navigate suggestions:
         autoSelectFirst: false
     });
 
-    // If user presses Enter without selecting suggestion:
     $('#main-search-box').keypress(function(e) {
         if (e.keyCode === 13) {
             const val = $(this).val();
             console.log("Enter pressed without suggestion selection:", val);
-            // fall back to full-text search
             $.ajax({
                 url: 'api/search',
                 method: 'GET',

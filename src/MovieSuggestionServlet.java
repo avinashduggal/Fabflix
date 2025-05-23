@@ -1,3 +1,5 @@
+// Code adapted from CS122B Project 4 autocomplete Example.
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 

@@ -26,13 +26,29 @@
         <li><a href="#" id="logout_button">Logout</a></li>
         <li><a href="shopping-cart.html">Checkout</a></li>
     </ul>
-    <form class="search_form">
-        <input type="text" name="title" id="title-search" placeholder="Title">
-        <input type="number" name="year" id="year-search" placeholder="Year">
-        <input type="text" name="director" id="director-search" placeholder="Director">
-        <input type="text" name="star" id="star-search" placeholder="Star">
-        <button type="submit" class="btn btn-sm">Search</button>
+
+    <form class="main_search_form">
+        <div class="search_form">
+            <input type="text" name="query" id="main-search-box" placeholder="Search movies..." class="main-search-input">
+            <button type="submit" class="btn btn-primary search-btn">Search</button>
+        </div>
     </form>
+
+    <div class="advanced-search-section">
+        <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#advancedSearch"
+                aria-expanded="false" aria-controls="advancedSearch">
+            Advanced Search
+        </button>
+        <div class="collapse" id="advancedSearch">
+            <form class="search_form">
+                <input type="text" name="title" id="title-search" placeholder="Title">
+                <input type="number" name="year" id="year-search" placeholder="Year">
+                <input type="text" name="director" id="director-search" placeholder="Director">
+                <input type="text" name="star" id="star-search" placeholder="Star">
+                <button type="submit" class="btn btn-sm">Search</button>
+            </form>
+        </div>
+    </div>
 </nav>
 
 <div class="other-content">
@@ -60,9 +76,11 @@
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.devbridge-autocomplete/1.4.11/jquery.autocomplete.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
 <script src="top20.js"></script>
 <script src="search.js"></script>
 <script src="logout.js"></script>
+<script src="autocomplete.js"></script>
 </body>
 </html>
