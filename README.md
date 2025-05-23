@@ -8,7 +8,8 @@ kuanga5 (Aaron Kuang)
 - Enabled Connection Pooling -- Task 2
 
 avinashd (Avinash Duggal)
-
+- Implemented fulltext search -- Task 1
+- Implemented autocomplete -- Task 1
 
 ## Connection Pooling
 #### Code/configuration files  using JDBC Connection Pooling:

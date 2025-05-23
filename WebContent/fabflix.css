@@ -351,3 +351,26 @@ td {
 li.list-group-item {
     background-color: #222222;
 }
+
+.autocomplete-suggestions {
+    background: #ffffff;
+    border: 1px solid #ccc;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.autocomplete-suggestion {
+    padding: 6px 12px;
+    cursor: pointer;
+    color: #000000;
+    background: #ffffff;
+}
+
+.autocomplete-suggestion:hover {
+    background: #eeeeee;
+}
+
+.autocomplete-suggestion.autocomplete-selected {
+    background: #d9d9d9;
+    color: #000000;
+}
