@@ -141,6 +141,13 @@ h1 {
     color: #ffffff;
 }
 
+#main-search-box.main-search-input {
+    padding: 5px 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+}
+
 #title-search {
     padding: 5px 10px;
     font-size: 16px;
@@ -193,6 +200,12 @@ h1 {
 
 button.btn.btn-primary {
     background-color: #222222;
+}
+
+button.btn.btn-link {
+    background-color: #222222;
+    border-color: #007bff;
+    border-radius: 5px;
 }
 
 button.btn.btn-primary:disabled {
@@ -260,7 +273,7 @@ button.btn.btn-sm.btn-primary.add-to-cart:hover:enabled {
     background-color: #444444;
 }
 
-td {
+.table td, .table th {
     color: #000000;
 }
 

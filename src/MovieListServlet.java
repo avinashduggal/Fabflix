@@ -27,29 +27,29 @@ public class MovieListServlet extends HttpServlet {
     private static final String[] MOVIE_FIELDS = {"title", "year", "director"};
     private static final String MOVIE_QUERY_1 =
             "SELECT m.id, " + String.join(", ", MOVIE_FIELDS) + ", r.rating " +
-            "FROM movies AS m " +
-            "LEFT JOIN ratings AS r ON r.movieId = m.id ";
+                    "FROM movies AS m " +
+                    "LEFT JOIN ratings AS r ON r.movieId = m.id ";
     private static final String[] GENRE_FIELDS = {"id", "name"};
     private static final String GENRE_QUERY =
             "SELECT g.id, g.name " + String.join(", ", GENRE_FIELDS) + " " +
-            "FROM genres AS g " +
-            "JOIN genres_in_movies AS gim ON gim.genreId = g.id " +
-            "WHERE gim.movieId = ? " +
-            "ORDER BY name ASC LIMIT 3;";
+                    "FROM genres AS g " +
+                    "JOIN genres_in_movies AS gim ON gim.genreId = g.id " +
+                    "WHERE gim.movieId = ? " +
+                    "ORDER BY name ASC LIMIT 3;";
     private static final String[] STAR_FIELDS = {"id", "name"};
     private static final String STAR_QUERY =
             "SELECT " + String.join(", ", STAR_FIELDS) + " " +
-            "FROM stars AS s " +
-            "JOIN stars_in_movies AS sim ON sim.starId = s.id " +
-            "JOIN stars_in_movies AS sim2 ON sim2.starId = s.id " +
-            "WHERE sim.movieId = ? " +
-            "GROUP BY s.id " +
-            "ORDER BY COUNT(sim2.movieId) DESC, s.name ASC LIMIT 3;";
+                    "FROM stars AS s " +
+                    "JOIN stars_in_movies AS sim ON sim.starId = s.id " +
+                    "JOIN stars_in_movies AS sim2 ON sim2.starId = s.id " +
+                    "WHERE sim.movieId = ? " +
+                    "GROUP BY s.id " +
+                    "ORDER BY COUNT(sim2.movieId) DESC, s.name ASC LIMIT 3;";
 
     private static final String COUNT_QUERY_1 =
             "SELECT COUNT(*) as total " +
-            "FROM movies AS m " +
-            "LEFT JOIN ratings AS r ON r.movieId = m.id ";
+                    "FROM movies AS m " +
+                    "LEFT JOIN ratings AS r ON r.movieId = m.id ";
 
     private DataSource dataSource;
 
@@ -102,15 +102,44 @@ public class MovieListServlet extends HttpServlet {
         }
     }
 
+    public QueryData fulltextSearchArgument(HttpSession session) {
+        StringBuilder whereClause = new StringBuilder();
+        ArrayList<Object> params = new ArrayList<>();
+
+        String query = session.getAttribute("query") != null ?
+                session.getAttribute("query").toString().trim() : "";
+
+        if (!query.isEmpty()) {
+            String[] keywords = query.split("\\s+");
+
+            StringBuilder matchClause = new StringBuilder();
+            for (int i = 0; i < keywords.length; i++) {
+                if (i > 0) {
+                    matchClause.append(" ");
+                }
+                matchClause.append("+").append(keywords[i]).append("*");
+            }
+
+            whereClause.append("WHERE MATCH(m.title) AGAINST(? IN BOOLEAN MODE)");
+            params.add(matchClause.toString());
+        }
+
+        return new QueryData(whereClause.toString(), params);
+    }
+
     public QueryData searchArgument(HttpSession session) {
         StringBuilder whereClause = new StringBuilder();
         ArrayList<Object> params = new ArrayList<>();
         ArrayList<String> conditions = new ArrayList<>();
 
-        String star = session.getAttribute("star").toString();
-        String title = session.getAttribute("title").toString();
-        String year = session.getAttribute("year").toString();
-        String director = session.getAttribute("director").toString();
+        String star = session.getAttribute("star") != null ?
+                session.getAttribute("star").toString() : "";
+        String title = session.getAttribute("title") != null ?
+                session.getAttribute("title").toString() : "";
+        String year = session.getAttribute("year") != null ?
+                session.getAttribute("year").toString() : "";
+        String director = session.getAttribute("director") != null ?
+                session.getAttribute("director").toString() : "";
 
         boolean hasStarCondition = !star.isEmpty();
         boolean hasTitleCondition = !title.isEmpty();
@@ -154,7 +183,8 @@ public class MovieListServlet extends HttpServlet {
         StringBuilder whereClause = new StringBuilder();
         ArrayList<Object> params = new ArrayList<>();
 
-        String genre = session.getAttribute("genre").toString();
+        String genre = session.getAttribute("genre") != null ?
+                session.getAttribute("genre").toString() : "";
 
         if (!genre.isEmpty()) {
             whereClause.append("JOIN genres_in_movies AS gim ON gim.movieId = m.id ")
@@ -165,10 +195,11 @@ public class MovieListServlet extends HttpServlet {
                 params.add(0);
             }
         } else {
-            String titleCharacter = session.getAttribute("title-character").toString();
+            String titleCharacter = session.getAttribute("title-character") != null ?
+                    session.getAttribute("title-character").toString() : "";
             if (titleCharacter.equals("*")) {
                 whereClause.append("WHERE title REGEXP '^[^a-zA-Z0-9]'");
-            } else {
+            } else if (!titleCharacter.isEmpty()) {
                 whereClause.append("WHERE title LIKE ?");
                 params.add(titleCharacter + "%");
             }
@@ -180,15 +211,21 @@ public class MovieListServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         HttpSession session = request.getSession();
 
-        int pageSize = Integer.parseInt(session.getAttribute("pageSize").toString());
-        int page = Integer.parseInt(session.getAttribute("currentPage").toString());
-        System.out.println(page);
+        int pageSize = session.getAttribute("pageSize") != null ?
+                Integer.parseInt(session.getAttribute("pageSize").toString()) : 25;
+        int page = session.getAttribute("currentPage") != null ?
+                Integer.parseInt(session.getAttribute("currentPage").toString()) : 1;
+        System.out.println("Current page: " + page);
         int offset = (page - 1) * pageSize;
 
-        String primary = session.getAttribute("primaryField").toString();
-        String secondary = session.getAttribute("secondaryField").toString();
-        String primaryOrd = session.getAttribute("primaryOrd").toString();
-        String secondaryOrd = session.getAttribute("secondaryOrd").toString();
+        String primary = session.getAttribute("primaryField") != null ?
+                session.getAttribute("primaryField").toString() : "rating";
+        String secondary = session.getAttribute("secondaryField") != null ?
+                session.getAttribute("secondaryField").toString() : "title";
+        String primaryOrd = session.getAttribute("primaryOrd") != null ?
+                session.getAttribute("primaryOrd").toString() : "DESC";
+        String secondaryOrd = session.getAttribute("secondaryOrd") != null ?
+                session.getAttribute("secondaryOrd").toString() : "ASC";
 
         if (!primary.matches("title|rating")) primary = "rating";
         if (!secondary.matches("title|rating")) secondary = primary.equals("title") ? "rating" : "title";
@@ -201,10 +238,12 @@ public class MovieListServlet extends HttpServlet {
 
         String listType = session.getAttribute("list-type") != null ?
                 session.getAttribute("list-type").toString() : "";
-        System.out.println("List Type:" + listType);
+        System.out.println("List Type: " + listType);
 
         QueryData queryData;
-        if (listType.equals("search")) {
+        if (listType.equals("fulltext-search")) {
+            queryData = fulltextSearchArgument(session);
+        } else if (listType.equals("search")) {
             queryData = searchArgument(session);
         } else if (listType.equals("browse")) {
             queryData = browseArgument(session);
@@ -229,7 +268,7 @@ public class MovieListServlet extends HttpServlet {
             }
 
             String movieQuery = MOVIE_QUERY_1 + queryData.sqlClause + orderByClause + limitClause;
-            System.out.println(movieQuery);
+            System.out.println("Movie Query: " + movieQuery);
 
             try (PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
                  PreparedStatement genreStatement = conn.prepareStatement(GENRE_QUERY);
