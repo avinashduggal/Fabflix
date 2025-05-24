@@ -31,7 +31,7 @@ public class ShoppingCartServlet extends HttpServlet {
 
     public void init() {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
+            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/slavedb");
         } catch (NamingException e) {
             e.printStackTrace();
         }

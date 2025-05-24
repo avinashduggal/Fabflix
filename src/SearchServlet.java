@@ -1,4 +1,4 @@
-// Code adapted from CS122B Project 2 Login Example.
+// Code adapted from CS122B Project 4 autocomplete Example.
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -15,9 +15,21 @@ public class SearchServlet extends HttpServlet {
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         HttpSession session = request.getSession();
-        for (String field : FIELDS)
-            session.setAttribute(field, request.getParameter(field));
-        session.setAttribute("list-type", "search");
+
+        String query = request.getParameter("query");
+        if (query != null && !query.trim().isEmpty()) {
+            session.setAttribute("query", query.trim());
+            session.setAttribute("list-type", "fulltext-search");
+            System.out.println("Full-text search query: " + query);
+        } else {
+            for (String field : FIELDS) {
+                String value = request.getParameter(field);
+                session.setAttribute(field, value != null ? value : "");
+            }
+            session.setAttribute("list-type", "search");
+            System.out.println("Advanced search mode");
+        }
+
         session.setAttribute("currentPage", 1);
         response.setStatus(HttpServletResponse.SC_OK);
     }

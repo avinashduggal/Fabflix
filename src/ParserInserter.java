@@ -17,7 +17,7 @@ public class ParserInserter implements AutoCloseable {
 
     public ParserInserter() {
         try {
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/moviedb", "mytestuser", "My6$Password");
+            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/masterdb", "mytestuser", "My6$Password");
             connection.setAutoCommit(false);
         } catch (Exception e) {
             e.printStackTrace();

@@ -9,6 +9,7 @@ body {
 
 .aesthetic-table-header {
     background-color: #111111;
+    color:white;
 }
 
 a {
@@ -57,7 +58,7 @@ h1 {
 }
 
 .white-out {
-    color: white;
+    color: white !important;
 }
 
 #sale-items {
@@ -141,6 +142,13 @@ h1 {
     color: #ffffff;
 }
 
+#main-search-box.main-search-input {
+    padding: 5px 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+}
+
 #title-search {
     padding: 5px 10px;
     font-size: 16px;
@@ -193,6 +201,12 @@ h1 {
 
 button.btn.btn-primary {
     background-color: #222222;
+}
+
+button.btn.btn-link {
+    background-color: #222222;
+    border-color: #007bff;
+    border-radius: 5px;
 }
 
 button.btn.btn-primary:disabled {
@@ -260,7 +274,7 @@ button.btn.btn-sm.btn-primary.add-to-cart:hover:enabled {
     background-color: #444444;
 }
 
-td {
+.table td, .table th {
     color: #000000;
 }
 
@@ -337,4 +351,27 @@ td {
 
 li.list-group-item {
     background-color: #222222;
+}
+
+.autocomplete-suggestions {
+    background: #ffffff;
+    border: 1px solid #ccc;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.autocomplete-suggestion {
+    padding: 6px 12px;
+    cursor: pointer;
+    color: #000000;
+    background: #ffffff;
+}
+
+.autocomplete-suggestion:hover {
+    background: #eeeeee;
+}
+
+.autocomplete-suggestion.autocomplete-selected {
+    background: #d9d9d9;
+    color: #000000;
 }

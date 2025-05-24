@@ -83,3 +83,5 @@ CREATE TABLE employees (
     fullname varchar(100),
     PRIMARY KEY (email)
 );
+
+ALTER TABLE movies ADD FULLTEXT(title);
