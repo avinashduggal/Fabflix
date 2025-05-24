@@ -103,9 +103,9 @@ function displayMovies(resultData) {
 
         rowHTML += '<th><a href="single-movie.html?id=' + movies[i]['movie_id'] + '">' + movies[i]['movie_title'] + '</a> </th>';
 
-        rowHTML += "<th>" + movies[i]['movie_year'] + "</th>";
+        rowHTML += "<th class='white-out'>" + movies[i]['movie_year'] + "</th>";
 
-        rowHTML += "<th>" + movies[i]['movie_director'] + "</th>";
+        rowHTML += "<th class='white-out'>" + movies[i]['movie_director'] + "</th>";
 
         rowHTML += "<th>";
         let genres = movies[i].genres;
@@ -116,7 +116,7 @@ function displayMovies(resultData) {
         }
         rowHTML += "</th>";
 
-        rowHTML += "<th>";
+        rowHTML += "<th class='white-out'>";
         let stars = movies[i]['stars'];
         for (let j = 0; j < stars.length; j++) {
             if (j > 0) rowHTML += ', ';
@@ -124,7 +124,7 @@ function displayMovies(resultData) {
         }
         rowHTML += "</th>";
 
-        rowHTML += "<th><center>" + movies[i]["movie_rating"] + "</center></th>";
+        rowHTML += "<th class='white-out'><center>" + movies[i]["movie_rating"] + "</center></th>";
 
         rowHTML += "<th><button class='btn btn-sm btn-primary add-to-cart' data-movie-id='" +
             movies[i]['movie_id'] + "'>Add to Cart</button></th>";

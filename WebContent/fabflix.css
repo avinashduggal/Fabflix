@@ -9,6 +9,7 @@ body {
 
 .aesthetic-table-header {
     background-color: #111111;
+    color:white;
 }
 
 a {
@@ -57,7 +58,7 @@ h1 {
 }
 
 .white-out {
-    color: white;
+    color: white !important;
 }
 
 #sale-items {

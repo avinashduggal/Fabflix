@@ -24,7 +24,7 @@ public class MovieSuggestionServlet extends HttpServlet {
     public void init() {
         try {
             dataSource = (DataSource)new InitialContext()
-                    .lookup("java:comp/env/jdbc/moviedb");
+                    .lookup("java:comp/env/jdbc/slavedb");
         } catch (NamingException e) {
             throw new RuntimeException(e);
         }
