@@ -120,8 +120,14 @@ public class MovieListServlet extends HttpServlet {
                 matchClause.append("+").append(keywords[i]).append("*");
             }
 
-            whereClause.append("WHERE MATCH(m.title) AGAINST(? IN BOOLEAN MODE)");
+            whereClause.append("WHERE (MATCH(m.title) AGAINST(? IN BOOLEAN MODE) OR ");
+            whereClause.append("m.title LIKE CONCAT('%', ?, '%') OR ");
+            whereClause.append("edth(LOWER(m.title), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?))) = 1)");
+
             params.add(matchClause.toString());
+            params.add(query);
+            params.add(query);
+            params.add(query);
         }
 
         return new QueryData(whereClause.toString(), params);
@@ -149,13 +155,17 @@ public class MovieListServlet extends HttpServlet {
         if (hasStarCondition) {
             whereClause.append("JOIN stars_in_movies AS sim ON sim.movieId = m.id ")
                     .append("JOIN stars AS s ON sim.starId = s.id ");
-            conditions.add("s.name LIKE ?");
+            conditions.add("(s.name LIKE ? OR edth(LOWER(s.name), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?))) = 1)");
             params.add("%" + star + "%");
+            params.add(star);
+            params.add(star);
         }
 
         if (hasTitleCondition) {
-            conditions.add("title LIKE ?");
+            conditions.add("(title LIKE ? OR edth(LOWER(title), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?))) = 1)");
             params.add("%" + title + "%");
+            params.add(title);
+            params.add(title);
         }
 
         if (hasYearCondition) {
@@ -168,8 +178,10 @@ public class MovieListServlet extends HttpServlet {
         }
 
         if (hasDirectorCondition) {
-            conditions.add("director LIKE ?");
+            conditions.add("(director LIKE ? OR edth(LOWER(director), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?))) = 1)");
             params.add("%" + director + "%");
+            params.add(director);
+            params.add(director);
         }
 
         if (!conditions.isEmpty()) {

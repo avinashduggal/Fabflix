@@ -37,13 +37,25 @@ public class MovieSuggestionServlet extends HttpServlet {
         JsonArray suggestions = new JsonArray();
 
         if (query != null && query.trim().length() >= 3) {
-            String booleanQuery = "+" + query.trim().replaceAll("\\s+", "* +") + "*";
-            String sql = "SELECT id, title FROM movies " +
-                    "WHERE MATCH(title) AGAINST(? IN BOOLEAN MODE) " +
-                    "LIMIT 10";
+            String searchTerm = query.trim();
+            String booleanQuery = "+" + searchTerm.replaceAll("\\s+", "* +") + "*";
+
+            String sql = "(" +
+                    "SELECT id, title FROM movies " +
+                    "WHERE MATCH(title) AGAINST(? IN BOOLEAN MODE) LIMIT 10) UNION (" +
+                    "SELECT id, title FROM movies " +
+                    "WHERE (title LIKE CONCAT('%', ?, '%') OR edth(LOWER(title), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?)))) = 1 " +
+                    "AND NOT MATCH(title) AGAINST(? IN BOOLEAN MODE) LIMIT 10) LIMIT 10";
+
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement stmt = conn.prepareStatement(sql)) {
+
                 stmt.setString(1, booleanQuery);
+                stmt.setString(2, searchTerm);
+                stmt.setString(3, searchTerm);
+                stmt.setString(4, searchTerm);
+                stmt.setString(5, booleanQuery);
+
                 try (ResultSet rs = stmt.executeQuery()) {
                     while (rs.next()) {
                         JsonObject obj = new JsonObject();
