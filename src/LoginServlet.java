@@ -12,6 +12,7 @@ import javax.naming.NamingException;
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -86,7 +87,10 @@ public class LoginServlet extends HttpServlet {
             }
         }
         catch (Exception e) {
-            loginFail(request, response, responseJsonObject, "Unexpected error!");
+            StringWriter sw = new StringWriter();
+            PrintWriter pw = new PrintWriter(sw);
+            e.printStackTrace(pw);
+            loginFail(request, response, responseJsonObject, sw.toString());
         }
     }
 }
