@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -66,7 +67,7 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        try (Connection conn = dataSource.getConnection(); PreparedStatement customerStmt = conn.prepareStatement(CUSTOMER_QUERY)) {
+        try (Connection conn = DriverManager.getConnection("jdbc:mysql://13.52.238.182:3306/moviedb", "mytestuser", "My6$Password"); PreparedStatement customerStmt = conn.prepareStatement(CUSTOMER_QUERY)) {
             customerStmt.setString(1, email);
             try (ResultSet rsPassword = customerStmt.executeQuery()) {
                 // Invalid Email.
