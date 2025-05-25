@@ -67,7 +67,7 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://13.52.238.182:3306/moviedb", "mytestuser", "My6$Password"); PreparedStatement customerStmt = conn.prepareStatement(CUSTOMER_QUERY)) {
+        try (Connection conn = DriverManager.getConnection("jdbc:mysql://52.53.186.227:3306/moviedb", "mytestuser", "My6$Password"); PreparedStatement customerStmt = conn.prepareStatement(CUSTOMER_QUERY)) {
             customerStmt.setString(1, email);
             try (ResultSet rsPassword = customerStmt.executeQuery()) {
                 // Invalid Email.
