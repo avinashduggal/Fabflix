@@ -56,16 +56,8 @@ public class LoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
-        String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
-
-        System.out.println("gRecaptchaResponse=" + gRecaptchaResponse);
 
         JsonObject responseJsonObject = new JsonObject();
-        // Verify reCAPTCHA
-        if (!RecaptchaVerifyUtils.verify(gRecaptchaResponse)) {
-            loginFail(request, response, responseJsonObject, "ReCAPTCHA Verification Failed");
-            return;
-        }
 
         try (Connection conn = dataSource.getConnection(); PreparedStatement customerStmt = conn.prepareStatement(CUSTOMER_QUERY)) {
             customerStmt.setString(1, email);
