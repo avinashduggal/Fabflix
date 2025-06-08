@@ -66,6 +66,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        System.out.println("Attempting a login...");
         String email = request.getParameter("email");
         String password = request.getParameter("password");
 
@@ -76,6 +77,7 @@ public class LoginServlet extends HttpServlet {
             try (ResultSet rsPassword = customerStmt.executeQuery()) {
                 // Invalid Email.
                 if (!rsPassword.next()) {
+                    System.out.println("Email is invalid!");
                     loginFail(request, response, responseJsonObject, "Invalid email: " + email);
                     return;
                 }
@@ -84,10 +86,11 @@ public class LoginServlet extends HttpServlet {
                 do {
                     if (!passwordEncryptor.checkPassword(password, rsPassword.getString("password")))
                         continue;
+                    System.out.println("Login successful!");
                     loginSuccess(request, response, responseJsonObject, email);
                     return;
                 } while (rsPassword.next());
-
+                System.out.println("Password is incorrect!");
                 loginFail(request, response, responseJsonObject, "Incorrect password!");
             }
         }
