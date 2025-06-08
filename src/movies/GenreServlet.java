@@ -7,7 +7,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import utility.UtilityFunctions;
+import movies.utility.UtilityFunctions;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;

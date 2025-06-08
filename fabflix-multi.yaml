@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fabflix-real-eyes-movies
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fabflix-real-eyes-movies
+  template:
+    metadata:
+      labels:
+        app: fabflix-real-eyes-movies
+    spec:
+      containers:
+        - name: fabflix-real-eyes-movies-container
+          image: kuanga5/fabflix-real-eyes-movies:v1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+      imagePullSecrets: # Specifies the secret to use for pulling the image (not needed for public images)
+        - name: regcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fabflix-real-eyes-movies-service
+spec:
+  selector:
+    app: fabflix-real-eyes-movies
+  ports:
+    - name: http
+      port: 8080
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fabflix-real-eyes-login
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fabflix-real-eyes-login
+  template:
+    metadata:
+      labels:
+        app: fabflix-real-eyes-login
+    spec:
+      containers:
+        - name: fabflix-real-eyes-login-container
+          image: kuanga5/fabflix-real-eyes-movies:v1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+      imagePullSecrets:
+        - name: regcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fabflix-real-eyes-login-service
+spec:
+  selector:
+    app: fabflix-real-eyes-login
+  ports:
+    - name: http
+      port: 8080
+  type: ClusterIP

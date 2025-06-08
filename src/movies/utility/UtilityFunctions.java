@@ -1,4 +1,4 @@
-package utility;
+package movies.utility;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;

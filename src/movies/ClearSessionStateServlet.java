@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import utility.UtilityFunctions;
+import movies.utility.UtilityFunctions;
 
 import java.io.IOException;
 

@@ -17,7 +17,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import utility.UtilityFunctions;
+import movies.utility.UtilityFunctions;
 
 @WebServlet(name = "TopTwentyMoviesServlet", urlPatterns = "/api/movies-top20")
 public class TopTwentyMoviesServlet extends HttpServlet {

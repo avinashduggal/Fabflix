@@ -91,14 +91,14 @@
             <id>login</id>
             <properties>
                 <endpointDir>src/login</endpointDir>
-                <excludes>**/index.html, **/index.js</excludes>
+                <excludes>**/home.html, **/home.js, **/confirmation.js, **/confirmation.html, **/autocomplete.js, **/movie-list.js, **/movie-list.html, **/payment.html, **/payment.js, **/search.js, **/shopping-cart.html, **/shopping-cart.js, **/single-movie.html, **/single-movie.js, **/single-star.html, **/single-star.js, **/top20.html, **/top20.js</excludes>
             </properties>
         </profile>
         <profile>
             <id>movies</id>
             <properties>
                 <endpointDir>src/movies</endpointDir>
-                <excludes>**/login.html, **/login.js</excludes>
+                <excludes>**/login.html, **/login.js, **/logout.js</excludes>
             </properties>
         </profile>
     </profiles>
