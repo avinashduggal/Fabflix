@@ -98,7 +98,7 @@
             <id>movies</id>
             <properties>
                 <endpointDir>src/movies</endpointDir>
-                <excludes>**/login.html, **/login.js, **/logout.js</excludes>
+                <excludes>**/login.html, **/login.js, **/logout.js, **/employee_login.html, **/employee_login.js, **/employee_logout.js</excludes>
             </properties>
         </profile>
     </profiles>
