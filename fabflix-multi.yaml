@@ -54,7 +54,7 @@ spec:
     spec:
       containers:
         - name: fabflix-real-eyes-login-container
-          image: kuanga5/fabflix-real-eyes-movies:v1
+          image: kuanga5/fabflix-real-eyes-login:v1
           imagePullPolicy: Always
           ports:
             - name: http
