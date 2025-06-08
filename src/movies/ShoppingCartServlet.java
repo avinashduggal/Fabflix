@@ -158,6 +158,7 @@ public class ShoppingCartServlet extends HttpServlet {
             switch (action) {
                 case "add":
                     addToCart(cartItems, movieId);
+                    System.out.println("Movie added to cart!");
                     responseJsonObject.addProperty("status", "success");
                     responseJsonObject.addProperty("message", "Movie added to cart");
                     break;
