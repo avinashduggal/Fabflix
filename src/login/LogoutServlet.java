@@ -18,6 +18,8 @@ public class LogoutServlet extends HttpServlet {
         cookie.setPath("/");
         cookie.setMaxAge(0);
 
+        request.getSession().setAttribute("user", null);
+
         response.addCookie(cookie);
 
         response.setContentType("application/json");
