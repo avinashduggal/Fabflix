@@ -155,17 +155,13 @@ public class MovieListServlet extends HttpServlet {
         if (hasStarCondition) {
             whereClause.append("JOIN stars_in_movies AS sim ON sim.movieId = m.id ")
                     .append("JOIN stars AS s ON sim.starId = s.id ");
-            conditions.add("(s.name LIKE ? OR edth(LOWER(s.name), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?))) = 1)");
+            conditions.add("(s.name LIKE ?)");
             params.add("%" + star + "%");
-            params.add(star);
-            params.add(star);
         }
 
         if (hasTitleCondition) {
-            conditions.add("(title LIKE ? OR edth(LOWER(title), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?))) = 1)");
+            conditions.add("(title LIKE ?)");
             params.add("%" + title + "%");
-            params.add(title);
-            params.add(title);
         }
 
         if (hasYearCondition) {
@@ -178,16 +174,14 @@ public class MovieListServlet extends HttpServlet {
         }
 
         if (hasDirectorCondition) {
-            conditions.add("(director LIKE ? OR edth(LOWER(director), LOWER(?), CEIL(0.3 * CHAR_LENGTH(?))) = 1)");
+            conditions.add("(director LIKE ?)");
             params.add("%" + director + "%");
-            params.add(director);
-            params.add(director);
         }
 
         if (!conditions.isEmpty()) {
             whereClause.append("WHERE ").append(String.join(" AND ", conditions));
         }
-
+        System.out.println(whereClause.toString());
         return new QueryData(whereClause.toString(), params);
     }
 
@@ -314,6 +308,7 @@ public class MovieListServlet extends HttpServlet {
                 UtilityFunctions.reportSuccess(result, response);
             }
         } catch (Exception e) {
+            e.printStackTrace();
             UtilityFunctions.reportError(e, request, response);
         }
     }
