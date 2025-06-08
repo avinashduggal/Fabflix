@@ -47,9 +47,10 @@
             <scope>runtime</scope>
         </dependency>
     </dependencies>
+         
     <build>
         <finalName>fabflix-real-eyes</finalName>
-        <sourceDirectory>src</sourceDirectory>
+        <sourceDirectory>${endpointDir}</sourceDirectory>
         <plugins>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -86,6 +87,7 @@
             </plugin>
         </plugins>
     </build>
+         
     <profiles>
         <profile>
             <id>login</id>
